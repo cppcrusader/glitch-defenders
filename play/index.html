@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Glitch Defenders Playground</title>
+  <link rel="stylesheet" href="../vendor/codemirror/codemirror.css">
+  <link rel="stylesheet" href="../vendor/codemirror/theme/material-darker.css">
+  <link rel="stylesheet" href="playground.css">
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="../index.html" id="brand">Glitch Defenders</a>
+    <div class="spacer"></div>
+    <button id="btn-run" class="primary" data-i18n="run" aria-keyshortcuts="Control+Enter">▶ Run</button>
+    <button id="btn-share" data-i18n="share">Share</button>
+    <button id="btn-export" data-i18n="export">Save file</button>
+    <button id="btn-reset" data-i18n="reset">Reset</button>
+    <span class="group">
+      <button id="btn-font-down" aria-label="Smaller text">A−</button>
+      <button id="btn-font-up" aria-label="Larger text">A+</button>
+    </span>
+    <select id="lang" aria-label="Language / Idioma">
+      <option value="en">English</option>
+      <option value="es">Español</option>
+    </select>
+  </header>
+
+  <main class="panes">
+    <section class="editor-pane">
+      <div class="tabs" role="tablist">
+        <button id="tab-code" role="tab" class="tab active" data-i18n="tabCode">Code</button>
+        <button id="tab-tweak" role="tab" class="tab" data-i18n="tabTweak">Tweak</button>
+        <span class="saved" id="saved" data-i18n="autosaved">Autosaved in this browser</span>
+      </div>
+      <div id="editor" class="editor"></div>
+      <div id="tweak" class="tweak" hidden></div>
+    </section>
+
+    <section class="preview-pane">
+      <div class="frame">
+        <iframe id="preview" title="Game preview"
+                sandbox="allow-scripts allow-pointer-lock"
+                allow="autoplay"></iframe>
+      </div>
+      <div id="errorbar" class="errorbar" hidden></div>
+      <a id="edit-link" class="edit-link" href="#" hidden data-i18n="editThis">Edit this game</a>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <dialog id="share-dialog">
+    <h2 data-i18n="shareTitle">Share your game</h2>
+    <p data-i18n="shareBody">Anyone with this link can play your game and open a copy to edit. Your own copy is not changed.</p>
+    <input id="share-url" type="text" readonly>
+    <div class="dialog-actions">
+      <button id="share-copy" class="primary" data-i18n="copy">Copy link</button>
+      <button id="share-close" data-i18n="close">Close</button>
+    </div>
+  </dialog>
+
+  <script src="../vendor/codemirror/codemirror.js"></script>
+  <script src="../vendor/codemirror/mode/javascript.js"></script>
+  <script src="../vendor/codemirror/addon/matchbrackets.js"></script>
+  <script src="../vendor/codemirror/addon/closebrackets.js"></script>
+  <script src="starter.generated.js"></script>
+  <script src="runtime.generated.js"></script>
+  <script src="playground.js"></script>
+</body>
+</html>

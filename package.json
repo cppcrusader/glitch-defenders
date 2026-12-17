@@ -1,0 +1,13 @@
+{
+  "name": "glitch-defenders",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A bilingual (EN/ES) game development course for grades 6-8, built on Phaser 4.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "serve": "node tools/serve.mjs 8080",
+    "portable": "node tools/make-portable.mjs"
+  }
+}

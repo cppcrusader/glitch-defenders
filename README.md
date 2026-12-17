@@ -6,16 +6,22 @@ arena-survival game, then make it their own.
 
 > Glitches are swarming your base. Build the robot, the blaster and the bugs.
 
-**Status:** early prototype. The playground and the starter game work. Course
-materials (handouts, facilitator guide, slides, flyer) are not written yet.
+**Status:** the playground and the full 8-week course (6 weeks plus 2 optional
+bonus weeks) are written in English and Spanish: student handouts, slides and a
+facilitator guide. The Spanish still needs a native-speaker review. The STEAM
+night workshop and flyer come next. The offline build has been tested over HTTP
+but not yet opened straight from `file://` on a Chromebook.
 
 ## What's here
 
 | Path | What it is |
 |---|---|
 | `index.html` | Bilingual landing page |
-| `play/` | The playground: code editor, live preview, tweak panel, share/save |
-| `starter/game.js` | The finished starter game students edit (source of truth) |
+| `play/` | The playground: code editor, live preview, tweak panel, week picker, share/save |
+| `course/content/` | **Source of truth for the course**: one bilingual file per week (`week-N.mjs`) plus `facilitator.mjs` |
+| `course/scaffold/` | The week 1 starting code. Each week's later steps are applied on top of it |
+| `course/{en,es,slides}/`, `course/index.html` | Generated handouts, slides and facilitator guide (committed so Pages can serve them) |
+| `starter/game.js` | The finished game, **generated** from the course steps. Do not edit by hand |
 | `vendor/` | Phaser 4.3.0 and CodeMirror 5, vendored so nothing loads from a CDN |
 | `tools/` | Build, local server and portable-build scripts (Node 18+, no dependencies) |
 
@@ -36,13 +42,19 @@ materials (handouts, facilitator guide, slides, flyer) are not written yet.
 ## Develop
 
 ```powershell
-npm run build      # regenerate play/*.generated.js after editing starter/game.js or play/kit.js
+npm run build      # regenerate play/*.generated.js, starter/game.js and the course pages
+npm run check      # validate the course: EN/ES parity, timings, every code step builds and parses
 npm run serve      # http://localhost:8080
 npm run portable   # dist/portable and dist/glitch-defenders-portable.zip
 ```
 
-`play/*.generated.js` are committed on purpose so GitHub Pages can serve the repo
-as-is. Run `npm run build` before committing changes to `starter/` or `play/kit.js`.
+Generated files are committed on purpose so GitHub Pages can serve the repo
+as-is. Edit `course/content/*.mjs` or `play/kit.js`, then run `npm run build` and
+`npm run check` before committing. To see what a week's code looks like, run
+`node tools/show-week.mjs N [start|end]`.
+
+The playground accepts `?week=N` (open at that week's starting code) and
+`?lang=en|es`.
 
 ### Tweak panel format
 
@@ -58,5 +70,5 @@ Numbers become sliders (range from `[min-max]`), `'#rrggbb'` strings become colo
 ## Licenses
 
 - Code: MIT (see `LICENSE`).
-- Course materials (when added): CC BY-SA 4.0.
+- Course materials: CC BY-SA 4.0 (the repo `LICENSE` currently covers code only; add a course license file before wide release).
 - Phaser (MIT) and CodeMirror (MIT) are vendored with their licenses in `vendor/`.

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 1: Hello, Phaser · Slides</title>
+<link rel="stylesheet" href="../../slides.css">
+</head>
+<body class="deck">
+<div id="stage"><section class="slide title"><p class="kicker">Week 1</p><h1>Hello, Phaser</h1><p class="tagline">Put a hero on the screen and make it move.</p></section>
+<section class="slide story"><h2>The mission</h2><p class="big">Glitches are swarming your base and the only one who can stop them is a tiny robot… that cannot move yet. Today you bring it to life. By the end of the hour, a character you control will be running around a game you are writing yourself.</p></section>
+<section class="slide list"><h2>By the end of today you can…</h2><ul><li>Find your way around the playground: Code, Tweak, Run.</li><li>Explain what create() and update() do.</li><li>Add a sprite to a game and move it with the keyboard, mouse or touch.</li><li>Change numbers, colors and pixel art and see the result right away.</li></ul></section>
+<section class="slide words"><h2>Words to know</h2><dl><div><dt>sprite</dt><dd>A picture in a game that can move, like your hero.</dd></div><div><dt>create()</dt><dd>A block of code that runs once, when the game starts.</dd></div><div><dt>update()</dt><dd>A block of code that runs again and again, about 60 times every second.</dd></div><div><dt>variable</dt><dd>A name that holds a value so you can use it later, like move.</dd></div><div><dt>velocity</dt><dd>How fast and in which direction something moves.</dd></div></dl></section>
+<section class="slide list"><h2>Today's build</h2><ol><li>Add the hero</li><li>Keep the hero on screen</li><li>Connect the controls</li><li>Move the hero</li></ol></section>
+<section class="slide step"><p class="kicker">Build it 1/4 · <span class="badge type">Type it</span></p><h2>Add the hero</h2><p>create() runs once when the game starts, so it is where we set things up. We use a physics sprite so the hero can move later. The picture named 'hero' is already made from the pixel art above.</p><pre class="code" data-lang="js"><code>    // The hero. / El héroe.
+    this.hero = this.physics.add.sprite(W / 2, H / 2, 'hero');</code></pre></section>
+<section class="slide result"><h2>▶ Press Run</h2><p class="big">Press Run. Your hero appears in the middle of the screen. It cannot move yet.</p></section>
+<section class="slide step"><p class="kicker">Build it 2/4 · <span class="badge type">Type it</span></p><h2>Keep the hero on screen</h2><p>Without a wall, a fast hero could run right off the screen. These two lines add invisible walls at the edges and tell the game to draw the hero on top of the floor.</p><pre class="code" data-lang="js"><code>    this.hero.setCollideWorldBounds(true);
+    this.hero.setDepth(5);</code></pre></section>
+<section class="slide step"><p class="kicker">Build it 3/4 · <span class="badge type">Type it</span></p><h2>Connect the controls</h2><p>stats holds the things about the hero that can change while you play, starting with speed. controls listens to the keyboard, the mouse and touch screens all at once.</p><pre class="code" data-lang="js"><code>    // Things that can change while you play. / Cosas que cambian mientras juegas.
+    this.stats = {
+      speed: SETTINGS.heroSpeed,
+    };
+
+    // Keyboard, mouse and touch, all in one. / Teclado, ratón y táctil, todo en uno.
+    this.controls = Kit.Controls.create(this);</code></pre></section>
+<section class="slide step"><p class="kicker">Build it 4/4 · <span class="badge type">Type it</span></p><h2>Move the hero</h2><p>update() runs about 60 times every second. Each time, we ask the controls which way the player is pushing (move), and set the hero's velocity to match. That is all movement is: a new velocity, 60 times a second.</p><pre class="code" data-lang="js"><code>    // Read the controls, then move the hero. / Lee los controles y mueve al héroe.
+    const move = this.controls.move();
+    this.hero.setVelocity(move.x * this.stats.speed, move.y * this.stats.speed);</code></pre></section>
+<section class="slide result"><h2>▶ Press Run</h2><p class="big">Press Run, then use the arrow keys, WASD, or drag with your finger or mouse. Your hero moves!</p></section>
+<section class="slide list"><h2>Try it</h2><ul><li>In SETTINGS, change heroSpeed to 80, then to 400. Press Run each time. Which feels best?</li><li>Open the Tweak tab and drag the heroSpeed slider. Look at the Code tab: the number changed there too.</li><li>Change heroColor to a color you like with the color picker in the Tweak tab.</li></ul></section>
+<section class="slide list"><h2>Make it yours</h2><ul><li>Redesign your hero. Find HERO_ART and change letters. a is the main color, k is dark, w is white, and . is empty. Make it a wizard, a cat, a rocket!</li><li>Redesign the glitch the same way in GLITCH_ART. You will fight it next week.</li><li>Pick a background color and glitch color that make the game look like a world you want to play in.</li></ul></section>
+<section class="slide list"><h2>Stretch challenge</h2><ul><li>Give the hero a second speed: make it faster while the player holds the Shift key. (Hint: this.input.keyboard.addKey('SHIFT').isDown)</li><li>Make the hero start in a corner instead of the middle by changing the numbers in sprite(...).</li></ul></section>
+<section class="slide tip"><h2>Debugging tip</h2><p class="big">Nothing happens when you press Run? Look under the game for a red message. It tells you the line number. Click the message to jump straight to that line. Most bugs this week are a missing quote, bracket or semicolon.</p></section>
+<section class="slide list"><h2>Share and reflect</h2><ul><li>One thing I learned today:</li><li>One thing I am proud of:</li><li>One thing I want to change next time:</li></ul></section></div>
+<div class="bar">
+  <a href="../../en/week-1.html">Student handout</a>
+  <a href="../es/semana-1.html" hreflang="es">Español</a>
+  <span class="spacer"></span>
+  <button type="button" id="prev" aria-label="Previous">◀</button>
+  <span id="count"></span>
+  <button type="button" id="next" aria-label="Next">▶</button>
+  <button type="button" id="full">Full screen</button>
+</div>
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var i = 0;
+  var m = /#(\d+)/.exec(location.hash); if (m) i = Math.min(slides.length - 1, Math.max(0, parseInt(m[1], 10) - 1));
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (s, k) { s.hidden = k !== i; });
+    document.getElementById('count').textContent = (i + 1) + ' / ' + slides.length;
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  document.getElementById('prev').onclick = function () { show(i - 1); };
+  document.getElementById('next').onclick = function () { show(i + 1); };
+  document.getElementById('full').onclick = function () {
+    var d = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (d.requestFullscreen) d.requestFullscreen();
+  };
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); show(i + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(i - 1); }
+    else if (e.key === 'Home') show(0); else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'f' || e.key === 'F') document.getElementById('full').click();
+  });
+  var x0 = null;
+  document.getElementById('stage').addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; });
+  document.getElementById('stage').addEventListener('touchend', function (e) {
+    if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1));
+  });
+  show(i);
+})();
+</script>
+</body></html>

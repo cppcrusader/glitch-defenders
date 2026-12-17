@@ -12,7 +12,8 @@
   /* ------------------------------------------------------------------ */
   var I18N = {
     en: {
-      run: '▶ Run', share: 'Share', export: 'Save file', reset: 'Reset', catchUp: 'Catch up',
+      run: '▶ Run', share: 'Share', export: 'Save file', reset: 'Reset', catchUp: 'Catch up', restore: 'Get my game back', restoredSwap: 'Swapped with your saved game. Press the button again to swap back.',
+      downloadCode: 'Download code (.js)', openCode: 'Open a code file…', codeSaved: 'Code file saved!', codeOpened: 'Code file opened.', codeBad: 'That file could not be read as code.',
       weekFree: 'Free play: the finished game', week: 'Week', bonus: 'bonus',
       catchUpConfirm: 'Replace your code with the finished code for this week? Your own code is kept safe, and you can get it back.',
       caughtUp: 'Done! This is the finished code for this week.',
@@ -35,7 +36,8 @@
       linkTooLong: 'This link is a bit long. If it will not paste, use "Save file" instead.'
     },
     es: {
-      run: '▶ Ejecutar', share: 'Compartir', export: 'Guardar archivo', reset: 'Reiniciar', catchUp: 'Ponerme al día',
+      run: '▶ Ejecutar', share: 'Compartir', export: 'Guardar archivo', reset: 'Reiniciar', catchUp: 'Ponerme al día', restore: 'Recuperar mi juego', restoredSwap: 'Se cambió por tu juego guardado. Presiona el botón otra vez para volver.',
+      downloadCode: 'Descargar código (.js)', openCode: 'Abrir un archivo de código…', codeSaved: '¡Archivo de código guardado!', codeOpened: 'Archivo de código abierto.', codeBad: 'No se pudo leer ese archivo como código.',
       weekFree: 'Juego libre: el juego terminado', week: 'Semana', bonus: 'extra',
       catchUpConfirm: '¿Reemplazar tu código con el código terminado de esta semana? Tu propio código se guarda y puedes recuperarlo.',
       caughtUp: '¡Listo! Este es el código terminado de esta semana.',
@@ -73,7 +75,8 @@
   }
 
   var CODE_KEY = 'gd-code-v1';
-  var BACKUP_KEY = 'gd-code-backup-v1';
+  // One backup per slot, so catching up or opening a friend's game in one week never erases another week's backup.
+  function backupKey() { return 'gd-code-backup-v2-' + slot; }
   var SLOT_KEY = 'gd-slot';
   var STORE_KEY = 'gd-game-store';
   var CHECK = window.CHECKPOINTS || {};
@@ -93,6 +96,8 @@
   var LANG_KEY = 'gd-lang';
   var FONT_KEY = 'gd-font';
 
+  var langParam = /[?&]lang=(en|es)/.exec(window.location.search);
+  if (langParam) store(LANG_KEY, langParam[1]);
   var lang = store(LANG_KEY) ||
     ((navigator.language || 'en').slice(0, 2).toLowerCase() === 'es' ? 'es' : 'en');
   if (!I18N[lang]) lang = 'en';
@@ -467,18 +472,33 @@
     run();
   }
 
-  $('week').addEventListener('change', function () { switchSlot($('week').value); });
+  function refreshRestore() { $('btn-restore').hidden = !store(backupKey()); }
+
+  // Swap the current code with the saved backup. Doing it twice undoes it.
+  $('btn-restore').addEventListener('click', function () {
+    var saved = store(backupKey());
+    if (!saved) return;
+    store(backupKey(), cm.getValue());
+    cm.setValue(saved);
+    store(currentKey(), saved);
+    if (!$('tweak').hidden) renderTweak();
+    run();
+    toast(tr('restoredSwap'));
+  });
+
+  $('week').addEventListener('change', function () { switchSlot($('week').value); refreshRestore(); });
 
   $('btn-catchup').addEventListener('click', function () {
     var done = finishedFor(slot);
     if (!done || !window.confirm(tr('catchUpConfirm'))) return;
-    store(BACKUP_KEY, cm.getValue());
+    store(backupKey(), cm.getValue());
+    refreshRestore();
     cm.setValue(done);
     store(currentKey(), done);
     if (!$('tweak').hidden) renderTweak();
     run();
     toast(tr('caughtUp'), tr('restoreBtn'), function () {
-      cm.setValue(store(BACKUP_KEY));
+      cm.setValue(store(backupKey()));
       store(currentKey(), cm.getValue());
       if (!$('tweak').hidden) renderTweak();
       run();
@@ -538,6 +558,31 @@
   });
   $('share-close').addEventListener('click', function () { shareDialog.close(); });
 
+  // Plain code file: the best backup, and what you open in a text editor like VS Code.
+  $('code-download').addEventListener('click', function () {
+    download('glitch-defenders-week-' + slot + '.js', cm.getValue(), 'text/javascript');
+    toast(tr('codeSaved'));
+  });
+  $('code-open').addEventListener('change', function () {
+    var file = $('code-open').files && $('code-open').files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var text = String(reader.result || '');
+      if (!/\bPhaser\b/.test(text) || text.length > 400000) { toast(tr('codeBad')); return; }
+      if (persist) store(backupKey(), cm.getValue());
+      cm.setValue(text.replace(/\r\n/g, '\n'));
+      if (persist) store(currentKey(), cm.getValue());
+      refreshRestore();
+      if (!$('tweak').hidden) renderTweak();
+      shareDialog.close();
+      run();
+      toast(tr('codeOpened'));
+    };
+    reader.readAsText(file);
+    $('code-open').value = '';
+  });
+
   function download(name, text, type) {
     var blob = new Blob([text], { type: type || 'text/plain' });
     var a = document.createElement('a');
@@ -591,7 +636,8 @@
   // Open someone else's game for editing, but never lose the student's own work.
   function openShared(code) {
     var mine = store(currentKey());
-    if (mine && mine !== code) store(BACKUP_KEY, mine);
+    if (mine && mine !== code) store(backupKey(), mine);
+    refreshRestore();
     persist = true;
     document.body.classList.remove('play-only');
     $('edit-link').hidden = true;
@@ -600,9 +646,9 @@
     store(currentKey(), code);
     cm.refresh();
     run();
-    if (store(BACKUP_KEY)) {
+    if (store(backupKey())) {
       toast(tr('loadedShared'), tr('restoreBtn'), function () {
-        cm.setValue(store(BACKUP_KEY));
+        cm.setValue(store(backupKey()));
         store(currentKey(), cm.getValue());
         if (!$('tweak').hidden) renderTweak();
         run();
@@ -612,6 +658,7 @@
   }
 
   $('btn-catchup').hidden = !finishedFor(slot);
+  refreshRestore();
   applyLanguage();
   showTab('code');
   startFromHash();

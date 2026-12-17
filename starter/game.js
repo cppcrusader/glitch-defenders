@@ -344,7 +344,7 @@ class MainScene extends Phaser.Scene {
 
   // A glitch touched the hero. / Un glitch tocó al héroe.
   onGlitchHitsHero(hero, glitch) {
-    if (this.gameIsOver || this.time.now < this.invulnerableUntil) return;
+    if (this.gameIsOver || this.choosingUpgrade || this.time.now < this.invulnerableUntil) return;
     this.invulnerableUntil = this.time.now + 1000;
     this.stats.health -= 1;
     this.cameras.main.shake(140, 0.006);

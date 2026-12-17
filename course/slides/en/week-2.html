@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 2: Blast it · Slides</title>
+<link rel="stylesheet" href="../../slides.css">
+</head>
+<body class="deck">
+<div id="stage"><section class="slide title"><p class="kicker">Week 2</p><h1>Blast it</h1><p class="tagline">Give your hero a blaster that aims itself.</p></section>
+<section class="slide story"><h2>The mission</h2><p class="big">Last week your robot learned to run. Now it needs a way to fight back. Today you build a blaster that finds the nearest glitch, aims all by itself and fires. By the end of the hour you will be popping glitches into pixels, and every number that decides how hard that is will be yours to change.</p></section>
+<section class="slide list"><h2>By the end of today you can…</h2><ul><li>Explain the difference between SETTINGS (starting values) and this.stats (values that change while you play).</li><li>Use a group and a for loop to make many copies of the same thing.</li><li>Describe how the blaster picks a target and fires at it.</li><li>Tune the blaster with fireDelay, bulletSpeed, bulletDamage and glitchHealth.</li></ul></section>
+<section class="slide words"><h2>Words to know</h2><dl><div><dt>group</dt><dd>A container that holds many copies of the same kind of thing, like all the bullets.</dd></div><div><dt>for loop</dt><dd>Code that repeats a set number of times, like doing 5 push-ups.</dd></div><div><dt>method</dt><dd>A named block of code you can call whenever you need it, like fireAt().</dd></div><div><dt>hit points (hp)</dt><dd>How many hits something can take before it is defeated.</dd></div><div><dt>overlap</dt><dd>When two things touch. Phaser can run your code at that moment.</dd></div></dl></section>
+<section class="slide list"><h2>Today's build</h2><ol><li>New settings for the blaster</li><li>Add blaster stats</li><li>Make groups</li><li>Place some training dummies</li><li>Find the nearest glitch</li><li>Fire a bullet</li><li>Fire automatically</li><li>Make bullets hurt</li></ol></section>
+<section class="slide step"><p class="kicker">Build it 1/8 · <span class="badge type">Type it</span></p><h2>New settings for the blaster</h2><p>Settings are numbers you can tune without touching the game logic. Add four new ones under heroSpeed. Check the Tweak tab: four new sliders appear!</p><pre class="code" data-lang="js"><code>  fireDelay: 450,      // Time between shots, lower is faster | Tiempo entre disparos, menos es más rápido [120-1000]
+  bulletSpeed: 420,    // Bullet speed | Velocidad de la bala [200-800]
+  bulletDamage: 1,     // Bullet damage | Daño de la bala [1-5]
+  glitchHealth: 2,     // Glitch health | Vida de los glitches [1-6]</code></pre></section>
+<section class="slide step"><p class="kicker">Build it 2/8 · <span class="badge type">Type it</span></p><h2>Add blaster stats</h2><p>SETTINGS are the starting values. stats are the live values that can change during the game (in week 5, upgrades will change them). Copy the starting values into stats.</p><pre class="code" data-lang="js"><code>      fireDelay: SETTINGS.fireDelay,
+      damage: SETTINGS.bulletDamage,</code></pre></section>
+<section class="slide step"><p class="kicker">Build it 3/8 · <span class="badge type">Type it</span></p><h2>Make groups</h2><p>A group holds many copies of the same kind of thing. We need one group for glitches and one for bullets. nextShot is a timer: the time when the blaster may fire again.</p><pre class="code" data-lang="js"><code>    // Groups hold lots of the same thing. / Los grupos guardan muchas cosas iguales.
+    this.glitches = this.physics.add.group();
+    this.bullets = this.physics.add.group();
+    this.nextShot = 0;</code></pre></section>
+<section class="slide step"><p class="kicker">Build it 4/8 · <span class="badge type">Type it</span></p><h2>Place some training dummies</h2><p>A for loop repeats code. This one runs 5 times and creates 5 glitches at random spots. Each glitch gets hp (hit points): how many hits it can take.</p><pre class="code" data-lang="js"><code>    // Training dummies to shoot at. / Maniquíes para practicar.
+    for (let i = 0; i &lt; 5; i++) {
+      const x = Phaser.Math.Between(60, W - 60);
+      const y = Phaser.Math.Between(60, H - 60);
+      const glitch = this.glitches.create(x, y, 'glitch');
+      glitch.body.setSize(28, 28);
+      glitch.setDepth(4);
+      glitch.hp = SETTINGS.glitchHealth;
+    }</code></pre></section>
+<section class="slide result"><h2>▶ Press Run</h2><p class="big">Press Run. Five glitches are waiting for you. Press Run again: they land in new spots every time.</p></section>
+<section class="slide step"><p class="kicker">Build it 5/8 · <span class="badge type">Type it</span></p><h2>Find the nearest glitch</h2><p>To aim, the blaster needs a target. This method looks at every glitch, measures how far each one is from the hero, and remembers the closest. bestDistance starts at 380, so glitches farther away are ignored.</p><pre class="code" data-lang="js"><code>  // Find the closest glitch to the hero. / Encuentra el glitch más cercano al héroe.
+  findNearestGlitch() {
+    let best = null;
+    let bestDistance = 380; // Only shoot things that are close enough.
+    this.glitches.getChildren().forEach((glitch) =&gt; {
+      const d = Phaser.Math.Distance.Between(this.hero.x, this.hero.y, glitch.x, glitch.y);
+      if (d &lt; bestDistance) {
+        bestDistance = d;
+        best = glitch;
+      }
+    });
+    return best;
+  }</code></pre></section>
+<section class="slide step"><p class="kicker">Build it 6/8 · <span class="badge type">Type it</span></p><h2>Fire a bullet</h2><p>First we work out the angle from the hero to the target. Then we create a bullet and give it a velocity that points along that angle. Same idea as moving the hero, but the direction is aimed.</p><pre class="code" data-lang="js"><code>  // Shoot a bullet toward a target. / Dispara una bala hacia un objetivo.
+  fireAt(target) {
+    const angle = Phaser.Math.Angle.Between(this.hero.x, this.hero.y, target.x, target.y);
+    const bullet = this.bullets.create(this.hero.x, this.hero.y, 'bullet');
+    bullet.setDepth(3);
+    bullet.setRotation(angle);
+    bullet.body.setSize(12, 12);
+    this.physics.velocityFromRotation(angle, SETTINGS.bulletSpeed, bullet.body.velocity);
+  }</code></pre></section>
+<section class="slide step"><p class="kicker">Build it 7/8 · <span class="badge type">Type it</span></p><h2>Fire automatically</h2><p>update() now needs the game clock, so we change update() to update(time). Each frame we ask: is it time to shoot? If there is a target, fire and set the next shot time. The second block deletes bullets that left the screen so the game stays fast.</p><pre class="code" data-lang="js"><code>  update(time) {</code></pre><p class="more">…more in the handout</p></section>
+<section class="slide result"><h2>▶ Press Run</h2><p class="big">Press Run. Bullets fly at the nearest glitch automatically! They pass right through, though. We fix that next.</p></section>
+<section class="slide step"><p class="kicker">Build it 8/8 · <span class="badge type">Type it</span></p><h2>Make bullets hurt</h2><p>An overlap tells Phaser: when a bullet touches a glitch, call my method. The method removes the bullet, takes away hit points, flashes the glitch white, and when hp reaches 0 the glitch pops.</p><pre class="code" data-lang="js"><code>    // What happens when things touch. / Qué pasa cuando las cosas se tocan.
+    this.physics.add.overlap(this.bullets, this.glitches, this.onBulletHitsGlitch, null, this);
+
+    // Pop effect. / Efecto de explosión.
+    this.pop = this.add.particles(0, 0, 'spark', {
+      speed: { min: 50, max: 190 },
+      lifespan: 450,
+      scale: { start: 1.4, end: 0 },
+      tint: color(SETTINGS.glitchColor),
+      emitting: false,
+    });
+    this.pop.setDepth(6);</code></pre><p class="more">…more in the handout</p></section>
+<section class="slide result"><h2>▶ Press Run</h2><p class="big">Press Run. Glitches flash when hit and POP into pixels when they run out of hp.</p></section>
+<section class="slide list"><h2>Try it</h2><ul><li>In SETTINGS, change fireDelay to 150, then to 1000. Press Run each time. Lower means a faster blaster. Which one feels like a machine gun?</li><li>Open the Tweak tab and drag bulletSpeed. Then raise glitchHealth to 6 and bulletDamage to 3. How many hits does it take now?</li><li>Change bulletColor to a color you love. Notice that the pop sparks use glitchColor, so change that one too.</li><li>Try to find a mix of fireDelay, bulletDamage and glitchHealth where a glitch takes exactly 3 shots to pop. Do the math before you press Run.</li></ul></section>
+<section class="slide list"><h2>Make it yours</h2><ul><li>Redesign your bullet. Find BULLET_ART. It is only 3 by 3 pixels, so every pixel counts! Bullets turn to face where they are flying, so a shape that points to the right, like an arrow, looks great.</li><li>Give your hero a hat, a cape or a cool visor by editing letters in HERO_ART. Remember: a is the main color, k is dark, w is white and . is empty.</li><li>Make glitches that look scary or silly in GLITCH_ART. Then pick a bulletColor that stands out against your bgColor.</li><li>Tune the blaster so it feels the way you want: a slow heavy cannon or a fast little zapper. Give it a name and tell a neighbor what it does.</li></ul></section>
+<section class="slide list"><h2>Stretch challenge</h2><ul><li>Give every glitch a different amount of health, so some are tough and some are weak. (Hint: in the for loop, glitch.hp = SETTINGS.glitchHealth always gives the same number. Phaser.Math.Between(1, SETTINGS.glitchHealth) picks a random one.)</li><li>Make the blaster fire a quick double shot. (Hint: inside the if (target) block in update(), you could ask this.time.delayedCall(120, ...) to call this.fireAt(target) a moment later. Check target.active first, because the target may pop before the second shot.)</li><li>Make the blaster see farther or nearer. (Hint: look at bestDistance in findNearestGlitch(). Try 150 and 700. What happens if you walk away from the glitches?)</li></ul></section>
+<section class="slide tip"><h2>Debugging tip</h2><p class="big">Game runs but nothing shoots? Read the error bar first. If it says &quot;findNearestGlitch is not a function&quot; or &quot;fireAt is not a function&quot;, the method went in the wrong place: it must be below the line that says &quot;New methods go below this line&quot;, inside the class. Also check you changed update() to update(time). If there is no error and still no bullets, walk closer: the blaster only shoots glitches that are near.</p></section>
+<section class="slide list"><h2>Share and reflect</h2><ul><li>One thing I learned today:</li><li>One thing I am proud of:</li><li>One thing I want to change next time:</li></ul></section></div>
+<div class="bar">
+  <a href="../../en/week-2.html">Student handout</a>
+  <a href="../es/semana-2.html" hreflang="es">Español</a>
+  <span class="spacer"></span>
+  <button type="button" id="prev" aria-label="Previous">◀</button>
+  <span id="count"></span>
+  <button type="button" id="next" aria-label="Next">▶</button>
+  <button type="button" id="full">Full screen</button>
+</div>
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var i = 0;
+  var m = /#(\d+)/.exec(location.hash); if (m) i = Math.min(slides.length - 1, Math.max(0, parseInt(m[1], 10) - 1));
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (s, k) { s.hidden = k !== i; });
+    document.getElementById('count').textContent = (i + 1) + ' / ' + slides.length;
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  document.getElementById('prev').onclick = function () { show(i - 1); };
+  document.getElementById('next').onclick = function () { show(i + 1); };
+  document.getElementById('full').onclick = function () {
+    var d = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (d.requestFullscreen) d.requestFullscreen();
+  };
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); show(i + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(i - 1); }
+    else if (e.key === 'Home') show(0); else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'f' || e.key === 'F') document.getElementById('full').click();
+  });
+  var x0 = null;
+  document.getElementById('stage').addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; });
+  document.getElementById('stage').addEventListener('touchend', function (e) {
+    if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1));
+  });
+  show(i);
+})();
+</script>
+</body></html>

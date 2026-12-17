@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 1: Hello, Phaser · Glitch Defenders</title>
+<link rel="stylesheet" href="../course.css">
+</head>
+<body class="handout">
+<header class="top">
+  <a class="brand" href="../index.html?lang=en">Glitch Defenders</a>
+  <nav>
+    <a href="../index.html?lang=en">All weeks</a>
+    <a href="../slides/en/week-1.html">Slides</a>
+    <a href="../es/semana-1.html" hreflang="es">Español</a>
+    <button type="button" onclick="window.print()">Print</button>
+  </nav>
+</header>
+<main>
+  <p class="kicker">Week 1 · 60 min</p>
+  <h1>Hello, Phaser</h1>
+  <p class="tagline">Put a hero on the screen and make it move.</p>
+  <p class="actions"><a class="btn" href="../../play/index.html?week=1&lang=en">▶ Open the playground at the start of this week</a></p>
+
+  <section class="box story"><h2>The mission</h2><p>Glitches are swarming your base and the only one who can stop them is a tiny robot… that cannot move yet. Today you bring it to life. By the end of the hour, a character you control will be running around a game you are writing yourself.</p></section>
+  <section class="box"><h2>By the end of today you can…</h2><ul><li>Find your way around the playground: Code, Tweak, Run.</li><li>Explain what create() and update() do.</li><li>Add a sprite to a game and move it with the keyboard, mouse or touch.</li><li>Change numbers, colors and pixel art and see the result right away.</li></ul></section>
+  <section class="box"><h2>Words to know</h2><dl class="words"><div class="word"><dt>sprite</dt><dd>A picture in a game that can move, like your hero.</dd></div><div class="word"><dt>create()</dt><dd>A block of code that runs once, when the game starts.</dd></div><div class="word"><dt>update()</dt><dd>A block of code that runs again and again, about 60 times every second.</dd></div><div class="word"><dt>variable</dt><dd>A name that holds a value so you can use it later, like move.</dd></div><div class="word"><dt>velocity</dt><dd>How fast and in which direction something moves.</dd></div></dl></section>
+
+  <section class="build"><h2>Build it</h2>
+  <p class="hint"><span class="badge type">Type it</span> Type this one yourself. Typing teaches your fingers and your brain.<br><span class="badge paste">Paste it, then read it</span> This one is long. Paste it, then read it slowly and find the parts you already know.</p><ol class="steps"><li class="step type">
+  <div class="step-head"><span class="badge type">Type it</span><h3>Add the hero</h3></div>
+  <p>create() runs once when the game starts, so it is where we set things up. We use a physics sprite so the hero can move later. The picture named 'hero' is already made from the pixel art above.</p>
+  <p class="where">Find this:</p><pre class="anchor"><code>    // TODO week 1: add the hero / agrega al héroe</code></pre><p class="where">Replace it with:</p><div class="code-wrap"><button type="button">Copy</button><pre class="code" data-lang="js"><code>    // The hero. / El héroe.
+    this.hero = this.physics.add.sprite(W / 2, H / 2, 'hero');</code></pre></div>
+  <div class="result"><strong>Press Run.</strong> Press Run. Your hero appears in the middle of the screen. It cannot move yet.</div>
+</li>
+<li class="step type">
+  <div class="step-head"><span class="badge type">Type it</span><h3>Keep the hero on screen</h3></div>
+  <p>Without a wall, a fast hero could run right off the screen. These two lines add invisible walls at the edges and tell the game to draw the hero on top of the floor.</p>
+  <p class="where">Add this on the lines under:</p><pre class="anchor"><code>this.hero = this.physics.add.sprite(W / 2, H / 2, 'hero');</code></pre><div class="code-wrap"><button type="button">Copy</button><pre class="code" data-lang="js"><code>    this.hero.setCollideWorldBounds(true);
+    this.hero.setDepth(5);</code></pre></div>
+  
+</li>
+<li class="step type">
+  <div class="step-head"><span class="badge type">Type it</span><h3>Connect the controls</h3></div>
+  <p>stats holds the things about the hero that can change while you play, starting with speed. controls listens to the keyboard, the mouse and touch screens all at once.</p>
+  <p class="where">Add this on the lines under:</p><pre class="anchor"><code>this.hero.setDepth(5);</code></pre><div class="code-wrap"><button type="button">Copy</button><pre class="code" data-lang="js"><code>    // Things that can change while you play. / Cosas que cambian mientras juegas.
+    this.stats = {
+      speed: SETTINGS.heroSpeed,
+    };
+
+    // Keyboard, mouse and touch, all in one. / Teclado, ratón y táctil, todo en uno.
+    this.controls = Kit.Controls.create(this);</code></pre></div>
+  
+</li>
+<li class="step type">
+  <div class="step-head"><span class="badge type">Type it</span><h3>Move the hero</h3></div>
+  <p>update() runs about 60 times every second. Each time, we ask the controls which way the player is pushing (move), and set the hero's velocity to match. That is all movement is: a new velocity, 60 times a second.</p>
+  <p class="where">Find this:</p><pre class="anchor"><code>    // TODO week 1: move the hero / mueve al héroe</code></pre><p class="where">Replace it with:</p><div class="code-wrap"><button type="button">Copy</button><pre class="code" data-lang="js"><code>    // Read the controls, then move the hero. / Lee los controles y mueve al héroe.
+    const move = this.controls.move();
+    this.hero.setVelocity(move.x * this.stats.speed, move.y * this.stats.speed);</code></pre></div>
+  <div class="result"><strong>Press Run.</strong> Press Run, then use the arrow keys, WASD, or drag with your finger or mouse. Your hero moves!</div>
+</li></ol>
+  </section>
+
+  <section class="box"><h2>Try it</h2><ul><li>In SETTINGS, change heroSpeed to 80, then to 400. Press Run each time. Which feels best?</li><li>Open the Tweak tab and drag the heroSpeed slider. Look at the Code tab: the number changed there too.</li><li>Change heroColor to a color you like with the color picker in the Tweak tab.</li></ul></section>
+  <section class="box"><h2>Make it yours</h2><ul><li>Redesign your hero. Find HERO_ART and change letters. a is the main color, k is dark, w is white, and . is empty. Make it a wizard, a cat, a rocket!</li><li>Redesign the glitch the same way in GLITCH_ART. You will fight it next week.</li><li>Pick a background color and glitch color that make the game look like a world you want to play in.</li></ul></section>
+  <section class="box"><h2>Stretch challenge</h2><ul><li>Give the hero a second speed: make it faster while the player holds the Shift key. (Hint: this.input.keyboard.addKey('SHIFT').isDown)</li><li>Make the hero start in a corner instead of the middle by changing the numbers in sprite(...).</li></ul></section>
+  
+  <section class="box tip"><h2>Debugging tip</h2><p>Nothing happens when you press Run? Look under the game for a red message. It tells you the line number. Click the message to jump straight to that line. Most bugs this week are a missing quote, bracket or semicolon.</p></section>
+  <section class="box catchup"><h2>Stuck, or missed a week?</h2>
+    <p>In the playground, the week picker at the top switches to any week's starting code, and <strong>Catch up</strong> loads the finished code for this week. Your own code is always kept safe, and you can get it back.</p>
+    <p><a class="btn alt" href="../../play/index.html?week=2&lang=en">See this week's finished code</a></p></section>
+  <section class="box reflect"><h2>Before you go</h2><ul class="lines"><li>One thing I learned today:</li><li>One thing I am proud of:</li><li>One thing I want to change next time:</li></ul></section>
+</main>
+<script>
+document.querySelectorAll('.code-wrap button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var t = b.parentNode.querySelector('code').textContent;
+    var done = function () { var o = b.textContent; b.textContent = "Copied!"; setTimeout(function () { b.textContent = o; }, 1200); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, done); else done();
+  });
+});
+</script>
+</body></html>

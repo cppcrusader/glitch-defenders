@@ -17,6 +17,7 @@
     <button id="btn-share" data-i18n="share">Share</button>
     <button id="btn-export" data-i18n="export">Save file</button>
     <button id="btn-catchup" data-i18n="catchUp">Catch up</button>
+    <button id="btn-restore" data-i18n="restore" hidden>Get my game back</button>
     <button id="btn-reset" data-i18n="reset">Reset</button>
     <span class="group">
       <button id="btn-font-down" aria-label="Smaller text">A−</button>
@@ -56,6 +57,10 @@
     <h2 data-i18n="shareTitle">Share your game</h2>
     <p data-i18n="shareBody">Anyone with this link can play your game and open a copy to edit. Your own copy is not changed.</p>
     <input id="share-url" type="text" readonly>
+    <div class="dialog-actions files">
+      <button id="code-download" data-i18n="downloadCode">Download code (.js)</button>
+      <label class="btn-like" data-i18n-label="openCode"><span data-i18n="openCode">Open a code file…</span><input id="code-open" type="file" accept=".js,text/javascript,text/plain" hidden></label>
+    </div>
     <div class="dialog-actions">
       <button id="share-copy" class="primary" data-i18n="copy">Copy link</button>
       <button id="share-close" data-i18n="close">Close</button>

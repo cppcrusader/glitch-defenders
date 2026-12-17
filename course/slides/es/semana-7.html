@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semana 7: Batalla contra el jefe · Diapositivas</title>
+<link rel="stylesheet" href="../../slides.css">
+</head>
+<body class="deck">
+<div id="stage"><section class="slide title"><p class="kicker">Extra · Semana 7</p><h1>Batalla contra el jefe</h1><p class="tagline">Un glitch gigante con barra de vida y una lluvia de rayos mortales.</p></section>
+<section class="slide story"><h2>La misión</h2><p class="big">Ya venciste a los glitches. Ahora mandaron a su líder. Es enorme, es dorado y cada pocos segundos lanza un anillo de rayos mortales en todas direcciones. Hoy construyes la pelea contra el jefe que siempre quisiste jugar: una barra de vida que se encoge, un anillo que debes esquivar y una explosión gigante cuando ganes. ¿Todavía no tienes jefe? No hay problema. Puedes hacer esta semana aunque te hayas saltado otras. Elige &quot;Inicio de la semana 7&quot; en el selector de semanas.</p></section>
+<section class="slide list"><h2>Al terminar hoy puedes…</h2><ul><li>Usar % (módulo) para que algo pase cada cierto número de oleadas.</li><li>Usar un bucle y un ángulo para disparar un anillo de rayos.</li><li>Dibujar una barra de vida con una razón: hp / maxHp.</li><li>Explicar qué hace que la pelea contra un jefe sea justa y divertida.</li></ul></section>
+<section class="slide words"><h2>Palabras para conocer</h2><dl><div><dt>módulo (%) <span class="en">(modulo (%))</span></dt><dd>El resto que sobra al dividir. 7 % 3 es 1. Cuando wave % 3 es 0, la oleada se divide exacto entre 3.</dd></div><div><dt>bucle <span class="en">(loop)</span></dt><dd>Código que se repite. El bucle for de fireBolts se ejecuta 8 veces, una por cada rayo.</dd></div><div><dt>ángulo (radianes) <span class="en">(angle (radians))</span></dt><dd>Una dirección escrita como número. Media vuelta es Math.PI, así que una vuelta completa es Math.PI * 2.</dd></div><div><dt>razón <span class="en">(ratio)</span></dt><dd>Un número dividido entre otro, como hp / maxHp. Vida llena da 1, media vida da 0.5, sin vida da 0.</dd></div><div><dt>ternario ? : <span class="en">(ternary ? :)</span></dt><dd>Un if/else pequeñito que elige uno de dos valores: glitch.isBoss ? 200 : 10 significa 200 si es jefe, y si no, 10.</dd></div></dl></section>
+<section class="slide list"><h2>Lo que construimos hoy</h2><ol><li>Ajustes y palabras del jefe</li><li>Dibuja al jefe</li><li>Prepárate para un jefe</li><li>Invoca al jefe</li><li>Ataque del jefe: un anillo de rayos</li><li>Una barra de vida</li><li>Derrota al jefe</li></ol></section>
+<section class="slide step"><p class="kicker">Constrúyelo 1/7 · <span class="badge type">Escríbelo</span></p><h2>Ajustes y palabras del jefe</h2><p>Dos ajustes nuevos: un jefe llega cada cierto número de oleadas y tiene mucha vida. Luego agrega las palabras de aviso en los dos idiomas.</p><pre class="code" data-lang="js"><code>  bossEvery: 3,        // A boss arrives every this many waves | Un jefe llega cada tantas oleadas [2-10]
+  bossHealth: 30,      // Boss health | Vida del jefe [10-100]</code></pre><p class="more">…más en la guía</p></section>
+<section class="slide step"><p class="kicker">Constrúyelo 2/7 · <span class="badge type">Escríbelo</span></p><h2>Dibuja al jefe</h2><p>El jefe reutiliza el arte del glitch, dibujado más grande (cada píxel mide 10 píxeles de pantalla en vez de 4) y en dorado, más un rayo rojo para sus ataques. ¡Después puedes darle su propio arte de píxeles!</p><pre class="code" data-lang="js"><code>  Kit.pixelTexture(scene, 'boss', GLITCH_ART,
+    { a: '#ffcc33', k: '#10131f', w: '#ffffff' }, 10);
+  Kit.pixelTexture(scene, 'bolt', BULLET_ART,
+    { a: '#ff5555' }, 4);</code></pre></section>
+<section class="slide step"><p class="kicker">Constrúyelo 3/7 · <span class="badge type">Escríbelo</span></p><h2>Prepárate para un jefe</h2><p>Un grupo nuevo para los rayos del jefe, una variable para recordar al jefe (null significa &quot;ahora no hay jefe&quot;) y un objeto gráfico para la barra de vida. Los rayos lastiman al héroe igual que tocar un glitch, así que reutilizamos el mismo método.</p><pre class="code" data-lang="js"><code>    this.boss = null;
+    this.bolts = this.physics.add.group();
+    this.bossBar = this.add.graphics().setDepth(25);</code></pre><p class="more">…más en la guía</p></section>
+<section class="slide step"><p class="kicker">Constrúyelo 4/7 · <span class="badge type">Escríbelo</span></p><h2>Invoca al jefe</h2><p>El jefe es solo un glitch con una imagen más grande, más vida y un paso más lento, así que el auto-apuntado y las balas ya funcionan con él. Cada bossEvery oleadas, startNextWave() llama a spawnBoss(). El operador % da el resto de una división: wave % 3 === 0 es verdadero en las oleadas 3, 6, 9…</p><pre class="code" data-lang="js"><code>    if (this.wave % SETTINGS.bossEvery === 0) this.spawnBoss();</code></pre><p class="more">…más en la guía</p></section>
+<section class="slide result"><h2>▶ Presiona Ejecutar</h2><p class="big">Consejo: pon bossEvery en 2 en SETTINGS para no tener que esperar. Presiona Ejecutar y sobrevive hasta la oleada 2: entra un jefe dorado.</p></section>
+<section class="slide step"><p class="kicker">Constrúyelo 5/7 · <span class="badge type">Escríbelo</span></p><h2>Ataque del jefe: un anillo de rayos</h2><p>Un bucle de 0 a 7 lanza 8 rayos, cada uno con un ángulo 45 grados (un cuarto de π, escrito Math.PI / 4) más que el anterior. Juntos forman un anillo completo. ¡Esquívalos entre ellos!</p><pre class="code" data-lang="js"><code>  // The boss fires a ring of bolts. / El jefe dispara un anillo de rayos.
+  fireBolts() {
+    if (this.gameIsOver || this.choosingUpgrade || !this.boss) return;
+    for (let i = 0; i &lt; 8; i++) {
+      const angle = i * (Math.PI / 4);
+      const bolt = this.bolts.create(this.boss.x, this.boss.y, 'bolt');
+      bolt.setDepth(3);
+      bolt.setRotation(angle);
+      bolt.body.setSize(12, 12);
+      this.physics.velocityFromRotation(angle, 160, bolt.body.velocity);
+      // Remove it after a few seconds so bolts do not pile up.
+      this.time.delayedCall(4000, () =&gt; bolt.active &amp;&amp; bolt.destroy());
+    }
+    playSound('wave');
+…</code></pre><p class="more">…más en la guía</p></section>
+<section class="slide step"><p class="kicker">Constrúyelo 6/7 · <span class="badge type">Escríbelo</span></p><h2>Una barra de vida</h2><p>En cada cuadro borramos la barra y la dibujamos de nuevo: un rectángulo oscuro para la barra vacía y uno dorado tan ancho como la vida que le queda al jefe. hp / maxHp es un número entre 0 y 1.</p><pre class="code" data-lang="js"><code>    this.drawBossBar();</code></pre><p class="more">…más en la guía</p></section>
+<section class="slide step"><p class="kicker">Constrúyelo 7/7 · <span class="badge type">Escríbelo</span></p><h2>Derrota al jefe</h2><p>Tres cambios pequeños en el código de derrotar: la explosión es mayor para un jefe, un jefe vale 200 puntos en vez de 10 y, cuando muere, lo olvidamos y detenemos su temporizador de rayos. La forma ? : es un pequeño if/else que elige uno de dos valores.</p><pre class="code" data-lang="js"><code>      this.pop.explode(glitch.isBoss ? 60 : 10, glitch.x, glitch.y);</code></pre><p class="more">…más en la guía</p></section>
+<section class="slide result"><h2>▶ Presiona Ejecutar</h2><p class="big">Presiona Ejecutar, llega hasta el jefe y gana. ¡Una explosión gigante, 200 puntos y se acabó la pelea!</p></section>
+<section class="slide list"><h2>Pruébalo</h2><ul><li>Pon bossEvery en 2 para que el jefe llegue después de una sola oleada. Úsalo mientras construyes y pruebas. (La oleada 2 empieza 20 segundos después de iniciar el juego.)</li><li>Prueba bossHealth en 10 y luego en 100. ¿Cuál pelea se siente demasiado corta? ¿Cuál se siente demasiado larga? Busca el número que se siente justo.</li><li>Abre la pestaña Ajustes y pon heroHealth en 10. Así puedes quedarte quieto un momento y ver cómo se abre el anillo de rayos.</li><li>Pon bulletDamage en 3 y fireDelay en 200 y mira cómo se derrite el jefe. Luego déjalos como estaban. ¿Es divertida una pelea tan fácil?</li></ul></section>
+<section class="slide list"><h2>Hazlo tuyo</h2><ul><li>Dale al jefe su propia cara. Copia GLITCH_ART y pégalo como un arreglo nuevo llamado BOSS_ART. Cambia las letras (a es el color principal, k es oscuro, w es blanco). Luego, en makeArt, cambia GLITCH_ART por BOSS_ART en la línea de 'boss'. Mantenlo de 10 letras de ancho y 10 filas de alto.</li><li>Cambia el color del jefe: busca '#ffcc33' en la llamada a Kit.pixelTexture de 'boss' y elige uno nuevo. La barra de vida y el aviso también son dorados, así que busca 0xffcc33 en drawBossBar y '#ffcc33' en spawnBoss para que combinen.</li><li>Haz el ataque a tu estilo. En fireBolts, cambia el 160 (velocidad de los rayos) y el 2500 en spawnBoss (tiempo entre anillos). O cambia el rojo '#ff5555' en la línea de 'bolt' de makeArt.</li><li>Ponle nombre a tu jefe. Cambia boss: en TEXT, tanto en inglés como en español. Prueba algo de miedo o algo chistoso.</li></ul></section>
+<section class="slide list"><h2>Reto extra</h2><ul><li>Cambia el tamaño del anillo: 4 rayos, 12 rayos, 16 rayos. Cuidado: el número de vueltas del bucle y el ángulo deben coincidir, porque rayos por ángulo debe sumar una vuelta completa (Math.PI * 2). Pista: el ángulo entre rayos es una vuelta completa dividida entre el número de rayos. Prueba una variable como count al inicio de fireBolts.</li><li>Haz un anillo que gire. Pista: guarda un número como this.twist (empiézalo en 0 en spawnBoss), súmalo a angle en fireBolts y hazlo un poco mayor después de cada anillo (prueba + 0.2).</li><li>Haz un jefe enojado: cuando le queda menos de la mitad de la vida, camina más rápido. Pista: en onBulletHitsGlitch, después de glitch.hp -= this.stats.damage, revisa glitch.isBoss y usa un ternario como glitch.hp &lt; glitch.maxHp / 2 ? 80 : 40 para glitch.speed. El método update() lee glitch.speed en cada cuadro.</li></ul></section>
+<section class="slide list"><h2>Piensa como diseñador de jefes</h2><ul><li>Un jefe debe sentirse como un gran momento. Tiene su propio color, su propio tamaño, un aviso y una barra de vida para que el jugador sepa lo que pasa.</li><li>Un buen ataque da una pista antes de lastimar. Nuestro anillo sale del jefe y avanza despacio, y un anillo nuevo llega solo cada 2.5 segundos, así que puedes verlo y esquivarlo.</li><li>Una pelea justa se gana con habilidad, no solo con suerte. Si no se puede esquivar, no es justa. Si nunca te golpean, no es emocionante. Prueba con un amigo y pregunta: &quot;¿Se sintió justo?&quot;</li><li>¿Te saltaste otras semanas? Cada semana tiene su propio punto de inicio en el selector de semanas, así que puedes saltar directo a esta semana o a la semana 8.</li></ul></section>
+<section class="slide tip"><h2>Consejo para depurar</h2><p class="big">¿El jefe nunca aparece? Revisa bossEvery en SETTINGS. Un jefe solo llega en las oleadas que se dividen exacto entre ese número, y la oleada 2 empieza 20 segundos después de iniciar. Si la barra roja habla de null, el código está usando this.boss cuando no hay jefe. Asegúrate de que drawBossBar tenga la línea if (!this.boss) return, y de que fireBolts también revise !this.boss. ¿El jefe sale pero no dispara? Revisa que fireBolts se escriba igual en los dos lugares.</p></section>
+<section class="slide list"><h2>Comparte y reflexiona</h2><ul><li>Una cosa que aprendí hoy:</li><li>Una cosa de la que estoy orgulloso/a:</li><li>Una cosa que quiero cambiar la próxima vez:</li></ul></section></div>
+<div class="bar">
+  <a href="../../es/semana-7.html">Guía del estudiante</a>
+  <a href="../en/week-7.html" hreflang="en">English</a>
+  <span class="spacer"></span>
+  <button type="button" id="prev" aria-label="Anterior">◀</button>
+  <span id="count"></span>
+  <button type="button" id="next" aria-label="Siguiente">▶</button>
+  <button type="button" id="full">Pantalla completa</button>
+</div>
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var i = 0;
+  var m = /#(\d+)/.exec(location.hash); if (m) i = Math.min(slides.length - 1, Math.max(0, parseInt(m[1], 10) - 1));
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (s, k) { s.hidden = k !== i; });
+    document.getElementById('count').textContent = (i + 1) + ' / ' + slides.length;
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  document.getElementById('prev').onclick = function () { show(i - 1); };
+  document.getElementById('next').onclick = function () { show(i + 1); };
+  document.getElementById('full').onclick = function () {
+    var d = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (d.requestFullscreen) d.requestFullscreen();
+  };
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); show(i + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(i - 1); }
+    else if (e.key === 'Home') show(0); else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'f' || e.key === 'F') document.getElementById('full').click();
+  });
+  var x0 = null;
+  document.getElementById('stage').addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; });
+  document.getElementById('stage').addEventListener('touchend', function (e) {
+    if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1));
+  });
+  show(i);
+})();
+</script>
+</body></html>

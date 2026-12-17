@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semana 3: El enjambre · Diapositivas</title>
+<link rel="stylesheet" href="../../slides.css">
+</head>
+<body class="deck">
+<div id="stage"><section class="slide title"><p class="kicker">Semana 3</p><h1>El enjambre</h1><p class="tagline">Los glitches llegan por todos lados y persiguen a tu héroe.</p></section>
+<section class="slide story"><h2>La misión</h2><p class="big">El día de práctica terminó. Los glitches ya no se quedan quietos y vienen por tu robot desde todos los lados de la pantalla. Hoy construyes el enjambre: glitches que aparecen de la nada, te persiguen y hacen daño al tocarte. Al terminar la hora tendrás una pelea de verdad, y tú decides qué tan difícil es.</p></section>
+<section class="slide list"><h2>Al terminar hoy puedes…</h2><ul><li>Usar un evento de temporizador para que algo ocurra una y otra vez.</li><li>Escribir spawnGlitch() para que los glitches aparezcan en un borde al azar de la pantalla.</li><li>Hacer que los glitches persigan al héroe actualizándolos dentro de update().</li><li>Equilibrar el juego con heroHealth, glitchSpeed y spawnDelay para que sea difícil pero justo.</li></ul></section>
+<section class="slide words"><h2>Palabras para conocer</h2><dl><div><dt>aparecer (spawn) <span class="en">(spawn)</span></dt><dd>Crear algo nuevo en el juego, como un glitch que aparece en el borde.</dd></div><div><dt>evento de temporizador <span class="en">(timer event)</span></dt><dd>Un reloj que ejecuta tu código una y otra vez después de un tiempo, como una alarma que sigue sonando.</dd></div><div><dt>caja de impacto <span class="en">(hitbox)</span></dt><dd>La caja invisible que decide cuándo dos cosas cuentan como que se tocan.</dd></div><div><dt>invulnerable</dt><dd>A salvo por un rato: nada puede hacerte daño. Los juegos lo usan para darte un respiro después de un golpe.</dd></div><div><dt>al azar <span class="en">(random)</span></dt><dd>Elegido por casualidad, así que puede ser distinto cada vez que ejecutas el juego.</dd></div></dl></section>
+<section class="slide list"><h2>Lo que construimos hoy</h2><ol><li>Más ajustes</li><li>Dale vida y una caja de impacto al héroe</li><li>Cambia los maniquíes por un generador</li><li>Escribe spawnGlitch()</li><li>Haz que los glitches persigan</li><li>Deja que los glitches lastimen al héroe</li></ol></section>
+<section class="slide step"><p class="kicker">Constrúyelo 1/6 · <span class="badge type">Escríbelo</span></p><h2>Más ajustes</h2><p>Tres números más para afinar: cuántos puntos de vida tiene tu héroe, qué tan rápido se mueven los glitches y cada cuánto aparece uno nuevo. Pon cada uno debajo de la línea indicada.</p><pre class="code" data-lang="js"><code>  heroHealth: 5,       // Hero health | Vida del héroe [1-10]</code></pre><p class="more">…más en la guía</p></section>
+<section class="slide step"><p class="kicker">Constrúyelo 2/6 · <span class="badge type">Escríbelo</span></p><h2>Dale vida y una caja de impacto al héroe</h2><p>Agrega vida a stats. Luego achica la caja de impacto del héroe (la caja invisible que decide qué cuenta como un toque) para que los casi-golpes se sientan justos.</p><pre class="code" data-lang="js"><code>      health: SETTINGS.heroHealth,
+      maxHealth: SETTINGS.heroHealth,</code></pre><p class="more">…más en la guía</p></section>
+<section class="slide step"><p class="kicker">Constrúyelo 3/6 · <span class="badge type">Escríbelo</span></p><h2>Cambia los maniquíes por un generador</h2><p>El entrenamiento terminó. Selecciona todo el bloque de los maniquíes (el comentario, el bucle for y su llave de cierre) y cámbialo por un temporizador. Un evento de temporizador llama a spawnGlitch() una y otra vez, cada spawnDelay milisegundos. Escribimos spawnGlitch() en el siguiente paso, así que no presiones Ejecutar hasta terminarlo.</p><pre class="code" data-lang="js"><code>    // Every so often, a new glitch appears. / De vez en cuando aparece un glitch nuevo.
+    this.spawner = this.time.addEvent({
+      delay: SETTINGS.spawnDelay,
+      loop: true,
+      callback: this.spawnGlitch,
+      callbackScope: this,
+    });</code></pre></section>
+<section class="slide step"><p class="kicker">Constrúyelo 4/6 · <span class="badge type">Escríbelo</span></p><h2>Escribe spawnGlitch()</h2><p>Elige un borde al azar (0 arriba, 1 derecha, 2 abajo, 3 izquierda), escoge un punto justo fuera de la pantalla en ese borde y crea un glitch allí. Cada glitch recibe una velocidad con un poco de azar para que el enjambre no se mueva todo igual.</p><pre class="code" data-lang="js"><code>  // A new glitch appears at the edge of the screen. / Un glitch nuevo aparece en el borde.
+  spawnGlitch() {
+    const W = this.scale.width;
+    const H = this.scale.height;
+    const side = Phaser.Math.Between(0, 3);
+    let x;
+    let y;
+    if (side === 0) { x = Phaser.Math.Between(0, W); y = -24; }
+    else if (side === 1) { x = W + 24; y = Phaser.Math.Between(0, H); }
+    else if (side === 2) { x = Phaser.Math.Between(0, W); y = H + 24; }
+    else { x = -24; y = Phaser.Math.Between(0, H); }
+
+    const glitch = this.glitches.create(x, y, 'glitch');
+    glitch.body.setSize(28, 28);
+…</code></pre><p class="more">…más en la guía</p></section>
+<section class="slide step"><p class="kicker">Constrúyelo 5/6 · <span class="badge type">Escríbelo</span></p><h2>Haz que los glitches persigan</h2><p>En update(), recorre cada glitch y dile que se mueva hacia el héroe a su propia velocidad. Como update() se ejecuta 60 veces por segundo, los glitches siguen girando para seguirte.</p><pre class="code" data-lang="js"><code>    // Glitches chase the hero. / Los glitches persiguen al héroe.
+    this.glitches.getChildren().forEach((glitch) =&gt; {
+      this.physics.moveToObject(glitch, this.hero, glitch.speed);
+    });</code></pre></section>
+<section class="slide result"><h2>▶ Presiona Ejecutar</h2><p class="big">Presiona Ejecutar. Los glitches aparecen en los bordes y se lanzan hacia ti, y tu blaster los hace explotar. Todavía no pueden lastimarte.</p></section>
+<section class="slide step"><p class="kicker">Constrúyelo 6/6 · <span class="badge type">Escríbelo</span></p><h2>Deja que los glitches lastimen al héroe</h2><p>Agrega un segundo overlap de héroe contra glitch y una variable invulnerableUntil que da al héroe un segundo de seguridad después de un golpe. El método quita un punto de vida, sacude la pantalla, hace explotar al glitch y hace parpadear al héroe. Por ahora, cuando la vida llega a 0 solo reiniciamos la escena.</p><pre class="code" data-lang="js"><code>    this.invulnerableUntil = 0;</code></pre><p class="more">…más en la guía</p></section>
+<section class="slide result"><h2>▶ Presiona Ejecutar</h2><p class="big">Presiona Ejecutar. Ahora sí es una pelea real: deja que cinco glitches te toquen y el juego se reinicia. La próxima semana agregarás un indicador de vida, oleadas y un fin de juego de verdad.</p></section>
+<section class="slide list"><h2>Pruébalo</h2><ul><li>En SETTINGS, pon glitchSpeed en 20 y luego en 160. Presiona Ejecutar cada vez. ¿A qué velocidad todavía puedes escapar?</li><li>Abre la pestaña Ajustes y mueve spawnDelay. Un número pequeño significa un glitch nuevo más seguido. Encuentra el número en el que apenas puedes con todo.</li><li>Cambia heroHealth a 1 y luego a 10. ¿Cuál te hace jugar con más cuidado?</li><li>Junta el enjambre y tu blaster: sube glitchSpeed y baja fireDelay a la vez. ¿Puedes lograr un juego difícil pero justo?</li></ul></section>
+<section class="slide list"><h2>Hazlo tuyo</h2><ul><li>Haz que tu enjambre cuente una historia. Elige un glitchColor y edita GLITCH_ART para que los enemigos parezcan bichos, fantasmas, slimes o lo que quieras combatir.</li><li>Busca this.cameras.main.shake(140, 0.006) dentro de onGlitchHitsHero(). El primer número es cuánto dura la sacudida, en milisegundos. El segundo es qué tan fuerte. Prueba 400 y 0.02. ¿Cuál se siente mejor?</li><li>Crea tres niveles de dificultad llamados Fácil, Normal y Difícil. Anota heroHealth, glitchSpeed y spawnDelay de cada uno. Pruébalos todos y deja tu favorito en SETTINGS.</li><li>Cambia de lugar con un compañero y juega su juego un minuto. Dile una cosa que se sintió genial y un número que cambiarías.</li></ul></section>
+<section class="slide list"><h2>Reto extra</h2><ul><li>Mira las cajas de impacto. Cerca del final del archivo, busca arcade: { debug: false } y cámbialo a true. Ejecuta el juego. ¿Por qué las cajas son más pequeñas que las imágenes? (Pista: mira body.setSize(26, 30) para el héroe y body.setSize(28, 28) para los glitches.)</li><li>Haz que el juego se ponga más difícil con el tiempo. (Pista: this.spawner es el evento de temporizador. Su delay se puede cambiar mientras corre el juego. En update(time), podrías bajar un poco this.spawner.delay, pero nunca por debajo de 300.)</li><li>Convierte el tiempo de seguridad en un ajuste. Ahora el 1000 de onGlitchHitsHero() está escondido dentro del código. Agrega una línea nueva en SETTINGS, como heroSafeTime: 1000, y úsala en ese método en lugar de 1000.</li></ul></section>
+<section class="slide tip"><h2>Consejo para depurar</h2><p class="big">¿Un error justo al presionar Ejecutar a mitad de esta semana? Los pasos 3 y 4 van juntos: el temporizador llama a spawnGlitch(), así que si todavía no la escribiste, el juego no la encuentra. Termina los dos pasos antes de presionar Ejecutar. Si los glitches aparecen pero nunca te persiguen, revisa que el bucle de persecución esté dentro de update() y no de create(). Si nada te hace daño, revisa la segunda línea del overlap.</p></section>
+<section class="slide list"><h2>Comparte y reflexiona</h2><ul><li>Una cosa que aprendí hoy:</li><li>Una cosa de la que estoy orgulloso/a:</li><li>Una cosa que quiero cambiar la próxima vez:</li></ul></section></div>
+<div class="bar">
+  <a href="../../es/semana-3.html">Guía del estudiante</a>
+  <a href="../en/week-3.html" hreflang="en">English</a>
+  <span class="spacer"></span>
+  <button type="button" id="prev" aria-label="Anterior">◀</button>
+  <span id="count"></span>
+  <button type="button" id="next" aria-label="Siguiente">▶</button>
+  <button type="button" id="full">Pantalla completa</button>
+</div>
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var i = 0;
+  var m = /#(\d+)/.exec(location.hash); if (m) i = Math.min(slides.length - 1, Math.max(0, parseInt(m[1], 10) - 1));
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (s, k) { s.hidden = k !== i; });
+    document.getElementById('count').textContent = (i + 1) + ' / ' + slides.length;
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  document.getElementById('prev').onclick = function () { show(i - 1); };
+  document.getElementById('next').onclick = function () { show(i + 1); };
+  document.getElementById('full').onclick = function () {
+    var d = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (d.requestFullscreen) d.requestFullscreen();
+  };
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); show(i + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(i - 1); }
+    else if (e.key === 'Home') show(0); else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'f' || e.key === 'F') document.getElementById('full').click();
+  });
+  var x0 = null;
+  document.getElementById('stage').addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; });
+  document.getElementById('stage').addEventListener('touchend', function (e) {
+    if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1));
+  });
+  show(i);
+})();
+</script>
+</body></html>

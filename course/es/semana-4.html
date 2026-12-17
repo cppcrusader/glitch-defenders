@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semana 4: Sobrevive · Glitch Defenders</title>
+<link rel="stylesheet" href="../course.css">
+</head>
+<body class="handout">
+<header class="top">
+  <a class="brand" href="../index.html?lang=es">Glitch Defenders</a>
+  <nav>
+    <a href="../index.html?lang=es">Todas las semanas</a>
+    <a href="../slides/es/semana-4.html">Diapositivas</a>
+    <a href="../en/week-4.html" hreflang="en">English</a>
+    <button type="button" onclick="window.print()">Imprimir</button>
+  </nav>
+</header>
+<main>
+  <p class="kicker">Semana 4 · 60 min</p>
+  <h1>Sobrevive</h1>
+  <p class="tagline">Oleadas, un indicador de vida, puntos y un fin de juego de verdad.</p>
+  <p class="actions"><a class="btn" href="../../play/index.html?week=4&lang=es">▶ Abrir el taller al comienzo de esta semana</a></p>
+
+  <section class="box story"><h2>La misión</h2><p>Ahora mismo, cuando tu héroe se queda sin vida, el juego simplemente vuelve a empezar. Sin puntos, sin drama, sin &quot;¡GLITCHEADO!&quot;. Hoy el juego gana memoria y un marcador. Vas a llevar los puntos, mostrar tus corazones, mandar oleadas cada vez más difíciles y crear una pantalla de fin de juego de verdad. Después vas a reescribir las palabras para que el juego suene como tú.</p></section>
+  <section class="box"><h2>Al terminar hoy puedes…</h2><ul><li>Mostrar los puntos, la oleada y la vida en la pantalla.</li><li>Explicar qué hace una variable booleana como gameIsOver.</li><li>Leer un bloque largo de código pegado y señalar las partes que ya conoces.</li><li>Describir cómo las oleadas hacen el juego más difícil con el tiempo.</li><li>Cambiar las palabras del bloque TEXT, en inglés o en español.</li></ul></section>
+  <section class="box"><h2>Palabras para conocer</h2><dl class="words"><div class="word"><dt>HUD (indicadores en pantalla) <span class="en">(HUD)</span></dt><dd>Los puntos, corazones y demás información dibujada encima del juego para que el jugador la vea.</dd></div><div class="word"><dt>booleano <span class="en">(boolean)</span></dt><dd>Una variable que solo puede ser verdadero o falso, como gameIsOver.</dd></div><div class="word"><dt>cadena de texto <span class="en">(string)</span></dt><dd>Texto entre comillas, como 'Oleada'. Puedes unir cadenas con + o repetirlas con repeat().</dd></div><div class="word"><dt>escalar la dificultad <span class="en">(difficulty scaling)</span></dt><dd>Hacer el juego un poco más difícil a medida que el jugador avanza, para que siga siendo emocionante.</dd></div></dl></section>
+
+  <section class="build"><h2>Constrúyelo</h2>
+  <p class="hint"><span class="badge type">Escríbelo</span> Escribe este tú mismo. Escribir enseña a tus dedos y a tu cerebro.<br><span class="badge paste">Pégalo y luego léelo</span> Este es largo. Pégalo y luego léelo despacio para encontrar las partes que ya conoces.</p><ol class="steps"><li class="step paste">
+  <div class="step-head"><span class="badge paste">Pégalo y luego léelo</span><h3>Agrega las palabras</h3></div>
+  <p>Todo el texto que ve el jugador vive en un solo lugar, en inglés y en español. Pega este bloque encima del encabezado PIXEL ART. ¡Después puedes cambiar cualquier palabra para que el juego suene como tú.</p>
+  <p class="where">Agrega esto en las líneas encima de:</p><pre class="anchor"><code>// ===== PIXEL ART</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>// ===== WORDS / PALABRAS: the text the player sees. Change any word! =====
+const TEXT = {
+  en: {
+    wave: 'Wave', score: 'Score', level: 'Level',
+    hint: 'Drag or use arrow keys / WASD to move. Your blaster fires by itself!',
+    levelUp: 'LEVEL UP! Pick an upgrade',
+    gameOver: 'GLITCHED!', again: 'Tap or press SPACE to play again',
+    fire: 'Faster blaster', damage: 'Stronger shots', speed: 'Speedy boots', heal: 'Repair +2',
+    newWave: 'Wave',
+  },
+  es: {
+    wave: 'Oleada', score: 'Puntos', level: 'Nivel',
+    hint: 'Arrastra o usa flechas / WASD para moverte. ¡Tu blaster dispara solo!',
+    levelUp: '¡SUBISTE DE NIVEL! Elige una mejora',
+    gameOver: '¡GLITCHEADO!', again: 'Toca o presiona ESPACIO para jugar otra vez',
+    fire: 'Blaster más rápido', damage: 'Disparos más fuertes', speed: 'Botas veloces', heal: 'Reparar +2',
+    newWave: 'Oleada',
+  },
+};
+const words = TEXT[window.LANG] || TEXT.en;</code></pre></div>
+  
+</li>
+<li class="step type">
+  <div class="step-head"><span class="badge type">Escríbelo</span><h3>Lleva los puntos y la oleada</h3></div>
+  <p>Tres variables nuevas: los puntos, en qué oleada vamos y si el juego terminó. Una variable de verdadero/falso como gameIsOver se llama booleana.</p>
+  <p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>this.invulnerableUntil = 0;</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>    this.score = 0;
+    this.wave = 1;
+    this.gameIsOver = false;</code></pre></div>
+  
+</li>
+<li class="step type">
+  <div class="step-head"><span class="badge type">Escríbelo</span><h3>Muestra los puntos, la oleada y la vida</h3></div>
+  <p>Crea tres objetos de texto en la parte de arriba de la pantalla. Empiezan vacíos; refreshHud() los llena. Los corazones son solo un carácter de texto repetido tantas veces como vida tengas.</p>
+  <p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>this.pop.setDepth(6);</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>    // On-screen text. / Texto en pantalla.
+    const style = { fontFamily: 'system-ui, sans-serif', fontSize: '20px', color: '#ffffff' };
+    this.healthText = this.add.text(14, 10, '', style).setDepth(20);
+    this.scoreText = this.add.text(W - 14, 10, '', style).setOrigin(1, 0).setDepth(20);
+    this.waveText = this.add.text(W / 2, 10, '', style).setOrigin(0.5, 0).setDepth(20);
+    this.refreshHud();</code></pre></div><p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>// New methods go below this line.</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>  // Update the text on screen. / Actualiza el texto en pantalla.
+  refreshHud() {
+    const hearts = '♥'.repeat(Math.max(0, this.stats.health));
+    const empty = '♡'.repeat(Math.max(0, this.stats.maxHealth - this.stats.health));
+    this.healthText.setText(hearts + empty).setColor('#ff7a9c');
+    this.scoreText.setText(words.score + ': ' + this.score);
+    this.waveText.setText(words.wave + ' ' + this.wave);
+  }</code></pre></div>
+  <div class="result"><strong>Presiona Ejecutar.</strong> Presiona Ejecutar. Los corazones, el número de oleada y los puntos aparecen en la pantalla.</div>
+</li>
+<li class="step type">
+  <div class="step-head"><span class="badge type">Escríbelo</span><h3>Gana puntos, muestra el daño</h3></div>
+  <p>Cada glitch que haces explotar vale 10 puntos. Y cada vez que el héroe recibe daño, actualizamos los corazones.</p>
+  <p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>      this.pop.explode(10, glitch.x, glitch.y);
+      glitch.destroy();</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>      this.score += 10;
+      this.refreshHud();</code></pre></div><p class="where">Busca esto:</p><pre class="anchor"><code>    if (this.stats.health &lt;= 0) this.scene.restart();</code></pre><p class="where">Reemplázalo con:</p><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>    this.refreshHud();
+    if (this.stats.health &lt;= 0) this.endGame();</code></pre></div><p class="where">Busca esto:</p><pre class="anchor"><code>    if (this.time.now &lt; this.invulnerableUntil) return;</code></pre><p class="where">Reemplázalo con:</p><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>    if (this.gameIsOver || this.time.now &lt; this.invulnerableUntil) return;</code></pre></div>
+  
+</li>
+<li class="step paste">
+  <div class="step-head"><span class="badge paste">Pégalo y luego léelo</span><h3>Un fin de juego de verdad</h3></div>
+  <p>Cuando la vida llega a 0 llamamos a endGame(). Congela el juego, pinta al héroe de rojo, muestra tu puntaje final y espera un toque o la tecla ESPACIO. Léelo con calma: ¡ya conoces casi todas estas piezas!</p>
+  <p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>// New methods go below this line.</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>  // The game is over. / El juego terminó.
+  endGame() {
+    this.gameIsOver = true;
+    this.physics.pause();
+    this.hero.setTint(0xff5555);
+
+    const W = this.scale.width;
+    const H = this.scale.height;
+    this.add.rectangle(W / 2, H / 2, W, H, 0x000000, 0.55).setDepth(100);
+    this.add.text(W / 2, H / 2 - 40, words.gameOver,
+      { fontFamily: 'system-ui, sans-serif', fontSize: '64px', fontStyle: 'bold', color: '#ffffff' })
+      .setOrigin(0.5).setDepth(101);
+    this.add.text(W / 2, H / 2 + 20, words.score + ': ' + this.score,
+      { fontFamily: 'system-ui, sans-serif', fontSize: '28px', color: '#ffe680' })
+      .setOrigin(0.5).setDepth(101);
+    this.add.text(W / 2, H / 2 + 70, words.again,
+      { fontFamily: 'system-ui, sans-serif', fontSize: '20px', color: '#b8c4ff' })
+      .setOrigin(0.5).setDepth(101);
+
+    // Wait a moment so a frantic tap doesn't restart by accident.
+    this.time.delayedCall(700, () =&gt; {
+      this.input.once('pointerdown', () =&gt; this.scene.restart());
+      this.input.keyboard.once('keydown-SPACE', () =&gt; this.scene.restart());
+    });
+  }</code></pre></div><p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>update(time) {</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>    if (this.gameIsOver) return;</code></pre></div><p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>spawnGlitch() {</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>    if (this.gameIsOver) return;</code></pre></div>
+  <div class="result"><strong>Presiona Ejecutar.</strong> Presiona Ejecutar y deja que los glitches ganen una vez. Aparece la pantalla ¡GLITCHEADO! y un toque empieza de nuevo.</div>
+</li>
+<li class="step type">
+  <div class="step-head"><span class="badge type">Escríbelo</span><h3>Oleadas cada vez más difíciles</h3></div>
+  <p>Un segundo temporizador marca cada 20 segundos y empieza la siguiente oleada. Cada oleada hace los glitches un poco más rápidos y duros, y acelera el generador. Esto se llama escalar la dificultad: así los juegos se mantienen emocionantes.</p>
+  <p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>      callbackScope: this,
+    });</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>    this.waveTimer = this.time.addEvent({
+      delay: 20000,
+      loop: true,
+      callback: this.startNextWave,
+      callbackScope: this,
+    });</code></pre></div><p class="where">Busca esto:</p><pre class="anchor"><code>    glitch.hp = SETTINGS.glitchHealth;</code></pre><p class="where">Reemplázalo con:</p><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>    // Glitches get tougher as waves go by. / Se ponen más duros con cada oleada.
+    glitch.hp = SETTINGS.glitchHealth + Math.floor((this.wave - 1) / 3);</code></pre></div><p class="where">Busca esto:</p><pre class="anchor"><code>    glitch.speed = SETTINGS.glitchSpeed * Phaser.Math.FloatBetween(0.85, 1.15);</code></pre><p class="where">Reemplázalo con:</p><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>    glitch.speed = SETTINGS.glitchSpeed * (1 + 0.08 * (this.wave - 1)) * Phaser.Math.FloatBetween(0.85, 1.15);</code></pre></div><p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>// New methods go below this line.</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>  // A new, harder wave begins. / Empieza una oleada nueva y más difícil.
+  startNextWave() {
+    if (this.gameIsOver) return;
+    this.wave += 1;
+    this.spawner.delay = Math.max(300, SETTINGS.spawnDelay * Math.pow(0.9, this.wave - 1));
+    const banner = this.add.text(this.scale.width / 2, this.scale.height / 2 - 60,
+      words.newWave + ' ' + this.wave,
+      { fontFamily: 'system-ui, sans-serif', fontSize: '48px', fontStyle: 'bold', color: '#ffffff' })
+      .setOrigin(0.5).setDepth(30);
+    this.tweens.add({ targets: banner, alpha: 0, y: banner.y - 30, duration: 1400,
+      onComplete: () =&gt; banner.destroy() });
+    this.refreshHud();
+  }</code></pre></div>
+  <div class="result"><strong>Presiona Ejecutar.</strong> Presiona Ejecutar y sobrevive 20 segundos. Aparece un cartel OLEADA 2 y los glitches se ponen más difíciles. ¿Cuántas oleadas puedes sobrevivir?</div>
+</li></ol>
+  </section>
+
+  <section class="box"><h2>Pruébalo</h2><ul><li>En SETTINGS, cambia heroHealth a 10 y luego a 1. Presiona Ejecutar. Mira cómo cambia la fila de corazones de arriba. ¿Cuál hace un mejor juego?</li><li>Cambia spawnDelay a 500 y glitchSpeed a 110. ¿Todavía puedes llegar a la Oleada 2? Luego busca un par de números que se sienta difícil pero justo.</li><li>Abre la pestaña Ajustes y mueve el control de glitchHealth. ¿Qué pasa con cuánto dura cada glitch?</li><li>Busca this.score += 10 en onBulletHitsGlitch y cambia el 10 por 25. Presiona Ejecutar y haz explotar un glitch. ¿Los puntos subieron la cantidad nueva?</li></ul></section>
+  <section class="box"><h2>Hazlo tuyo</h2><ul><li>Reescribe el bloque TEXT. Cambia gameOver y again por tus propias palabras. Haz la pantalla de fin de juego graciosa, dramática o misteriosa. Prueba con 'EL ROBOT NECESITA UNA SIESTA'.</li><li>Ponle otro nombre a los puntos. Cambia score a 'Glitches zapeados' o 'Monedas', y wave a 'Ronda'. El HUD usa estas palabras, así que se actualiza al instante.</li><li>Edita el texto del idioma en el que estás jugando. TEXT tiene un bloque en y un bloque es. Cambia el idioma del taller para revisar el otro, ¡y escribe los dos!</li><li>Cambia el aspecto de la pantalla de fin de juego: busca 0xff5555 en endGame() para el tinte rojo del héroe y el tamaño '64px' del título grande. Elige un color y un tamaño que te gusten.</li></ul></section>
+  <section class="box"><h2>Reto extra</h2><ul><li>Haz que las oleadas duren 10 segundos en lugar de 20. (Pista: mira this.waveTimer en create() y el número que está junto a delay.)</li><li>Haz que cada oleada acelere más, o menos, a los glitches. (Pista: en spawnGlitch(), busca el 0.08 dentro de glitch.speed y prueba otro número.)</li><li>Haz que los corazones cambien de color cuando solo te queda una vida. (Pista: refreshHud() termina con setColor('#ff7a9c'). Un if puede elegir otro color cuando this.stats.health es 1.)</li></ul></section>
+  <section class="box extra"><h2>Lee el código pegado como un detective</h2><ul><li>No leas de arriba a abajo como un libro. Primero busca palabras que ya conoces: this.add.text, this.time.delayedCall, this.physics.pause(), setOrigin. Cada una que reconoces es un misterio menos.</li><li>Lee la primera línea y los comentarios. endGame() empieza con this.gameIsOver = true. Esa línea es el interruptor de &quot;detener todo&quot; que revisa el resto del juego.</li><li>Busca patrones que se repiten. Las tres llamadas a this.add.text(...) en endGame() se ven casi iguales. Encuentra qué cambia en cada una: las palabras, la altura, el tamaño, el color.</li><li>Elige un número y cámbialo. Cambia el 700 de delayedCall(700, ...) por 3000, presiona Ejecutar y pierde. ¿Qué controlaba ese número?</li><li>Díselo a tu pareja en palabras simples: &quot;congela el juego, pinta al héroe de rojo, pon tres líneas de texto y espera un toque&quot;. Si lo puedes decir, lo puedes leer.</li></ul></section>
+  <section class="box tip"><h2>Consejo para depurar</h2><p>¿Los puntos o los corazones nunca cambian? Revisa que llamaste a this.refreshHud() después de lo que los cambia. El HUD solo se actualiza cuando se ejecuta refreshHud(). Y si el juego dice que words is not defined, falta el bloque TEXT o está en el lugar equivocado: debe ir encima del encabezado PIXEL ART. ¿Atascado? Presiona &quot;Ponerme al día&quot; para ver el código terminado de esta semana. Tu propio código queda a salvo.</p></section>
+  <section class="box catchup"><h2>¿Atascado o faltaste una semana?</h2>
+    <p>En el taller, el selector de semana de arriba cambia al código inicial de cualquier semana, y <strong>Ponerme al día</strong> carga el código terminado de esta semana. Tu propio código siempre se guarda y puedes recuperarlo.</p>
+    <p><a class="btn alt" href="../../play/index.html?week=5&lang=es">Ver el código terminado de esta semana</a></p></section>
+  <section class="box reflect"><h2>Antes de irte</h2><ul class="lines"><li>Una cosa que aprendí hoy:</li><li>Una cosa de la que estoy orgulloso/a:</li><li>Una cosa que quiero cambiar la próxima vez:</li></ul></section>
+</main>
+<script>
+document.querySelectorAll('.code-wrap button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var t = b.parentNode.querySelector('code').textContent;
+    var done = function () { var o = b.textContent; b.textContent = "¡Copiado!"; setTimeout(function () { b.textContent = o; }, 1200); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, done); else done();
+  });
+});
+</script>
+</body></html>

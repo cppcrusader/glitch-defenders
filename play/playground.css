@@ -105,3 +105,8 @@ body.play-only .preview-pane { flex: 1 1 100%; }
   .tweak-row { grid-template-columns: 1fr 56px; }
   .tweak-row label { grid-column: 1 / 3; }
 }
+
+.dialog-actions.files { justify-content: flex-start; }
+.btn-like { display:inline-flex; align-items:center; font: inherit; color: var(--text); background:#2a1f50; border:1px solid var(--line); border-radius:8px; padding:8px 12px; min-height:40px; cursor:pointer; }
+.btn-like:hover { background:#352868; }
+.btn-like:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 3: The swarm · Glitch Defenders</title>
+<link rel="stylesheet" href="../course.css">
+</head>
+<body class="handout">
+<header class="top">
+  <a class="brand" href="../index.html?lang=en">Glitch Defenders</a>
+  <nav>
+    <a href="../index.html?lang=en">All weeks</a>
+    <a href="../slides/en/week-3.html">Slides</a>
+    <a href="../es/semana-3.html" hreflang="es">Español</a>
+    <button type="button" onclick="window.print()">Print</button>
+  </nav>
+</header>
+<main>
+  <p class="kicker">Week 3 · 60 min</p>
+  <h1>The swarm</h1>
+  <p class="tagline">Glitches pour in from every side and chase your hero.</p>
+  <p class="actions"><a class="btn" href="../../play/index.html?week=3&lang=en">▶ Open the playground at the start of this week</a></p>
+
+  <section class="box story"><h2>The mission</h2><p>Training day is over. The glitches have stopped standing still and they are coming for your robot from every side of the screen. Today you build the swarm: glitches that appear out of nowhere, chase you down, and hurt when they touch you. By the end of the hour you will have a real fight on your hands, and you decide how hard it is.</p></section>
+  <section class="box"><h2>By the end of today you can…</h2><ul><li>Use a timer event to make something happen again and again.</li><li>Write spawnGlitch() so glitches appear at a random edge of the screen.</li><li>Make glitches chase the hero by updating them inside update().</li><li>Balance the game with heroHealth, glitchSpeed and spawnDelay so it is hard but fair.</li></ul></section>
+  <section class="box"><h2>Words to know</h2><dl class="words"><div class="word"><dt>spawn</dt><dd>To create a new thing in the game, like a glitch showing up at the edge.</dd></div><div class="word"><dt>timer event</dt><dd>A clock that runs your code again and again after a set time, like an alarm that keeps ringing.</dd></div><div class="word"><dt>hitbox</dt><dd>The invisible box that decides when two things count as touching.</dd></div><div class="word"><dt>invulnerable</dt><dd>Safe for a short time: nothing can hurt you. Games use it to give you a break after a hit.</dd></div><div class="word"><dt>random</dt><dd>Chosen by chance, so it can be different every time you run the game.</dd></div></dl></section>
+
+  <section class="build"><h2>Build it</h2>
+  <p class="hint"><span class="badge type">Type it</span> Type this one yourself. Typing teaches your fingers and your brain.<br><span class="badge paste">Paste it, then read it</span> This one is long. Paste it, then read it slowly and find the parts you already know.</p><ol class="steps"><li class="step type">
+  <div class="step-head"><span class="badge type">Type it</span><h3>More settings</h3></div>
+  <p>Three more numbers to tune: how many hit points your hero has, how fast glitches move, and how often a new one appears. Put each one under the line shown.</p>
+  <p class="where">Add this on the lines under:</p><pre class="anchor"><code>heroSpeed: 200,</code></pre><div class="code-wrap"><button type="button">Copy</button><pre class="code" data-lang="js"><code>  heroHealth: 5,       // Hero health | Vida del héroe [1-10]</code></pre></div><p class="where">Add this on the lines under:</p><pre class="anchor"><code>glitchHealth: 2,</code></pre><div class="code-wrap"><button type="button">Copy</button><pre class="code" data-lang="js"><code>  glitchSpeed: 70,     // Glitch speed | Velocidad de los glitches [20-160]
+  spawnDelay: 1100,    // Time between glitches | Tiempo entre glitches [300-3000]</code></pre></div>
+  
+</li>
+<li class="step type">
+  <div class="step-head"><span class="badge type">Type it</span><h3>Give the hero health and a hitbox</h3></div>
+  <p>Add health to stats. Then shrink the hero's hitbox (the invisible box that decides what counts as a touch) so near-misses feel fair.</p>
+  <p class="where">Add this on the lines under:</p><pre class="anchor"><code>damage: SETTINGS.bulletDamage,</code></pre><div class="code-wrap"><button type="button">Copy</button><pre class="code" data-lang="js"><code>      health: SETTINGS.heroHealth,
+      maxHealth: SETTINGS.heroHealth,</code></pre></div><p class="where">Add this on the lines under:</p><pre class="anchor"><code>this.hero.setCollideWorldBounds(true);</code></pre><div class="code-wrap"><button type="button">Copy</button><pre class="code" data-lang="js"><code>    this.hero.body.setSize(26, 30);</code></pre></div>
+  
+</li>
+<li class="step type">
+  <div class="step-head"><span class="badge type">Type it</span><h3>Replace the dummies with a spawner</h3></div>
+  <p>Training is over. Select the whole training dummies block (the comment, the for loop and its closing brace) and replace it with a timer. A timer event calls spawnGlitch() again and again, every spawnDelay milliseconds. We write spawnGlitch() in the next step, so do not press Run until you finish it.</p>
+  <p class="where">Find this:</p><pre class="anchor"><code>    // Training dummies to shoot at. / Maniquíes para practicar.
+    for (let i = 0; i &lt; 5; i++) {
+      const x = Phaser.Math.Between(60, W - 60);
+      const y = Phaser.Math.Between(60, H - 60);
+      const glitch = this.glitches.create(x, y, 'glitch');
+      glitch.body.setSize(28, 28);
+      glitch.setDepth(4);
+      glitch.hp = SETTINGS.glitchHealth;
+    }</code></pre><p class="where">Replace it with:</p><div class="code-wrap"><button type="button">Copy</button><pre class="code" data-lang="js"><code>    // Every so often, a new glitch appears. / De vez en cuando aparece un glitch nuevo.
+    this.spawner = this.time.addEvent({
+      delay: SETTINGS.spawnDelay,
+      loop: true,
+      callback: this.spawnGlitch,
+      callbackScope: this,
+    });</code></pre></div>
+  
+</li>
+<li class="step type">
+  <div class="step-head"><span class="badge type">Type it</span><h3>Write spawnGlitch()</h3></div>
+  <p>Pick a random edge (0 top, 1 right, 2 bottom, 3 left), choose a spot just outside the screen on that edge, and create a glitch there. Each glitch gets a speed with a little randomness so the swarm does not move in lockstep.</p>
+  <p class="where">Add this on the lines under:</p><pre class="anchor"><code>// New methods go below this line.</code></pre><div class="code-wrap"><button type="button">Copy</button><pre class="code" data-lang="js"><code>  // A new glitch appears at the edge of the screen. / Un glitch nuevo aparece en el borde.
+  spawnGlitch() {
+    const W = this.scale.width;
+    const H = this.scale.height;
+    const side = Phaser.Math.Between(0, 3);
+    let x;
+    let y;
+    if (side === 0) { x = Phaser.Math.Between(0, W); y = -24; }
+    else if (side === 1) { x = W + 24; y = Phaser.Math.Between(0, H); }
+    else if (side === 2) { x = Phaser.Math.Between(0, W); y = H + 24; }
+    else { x = -24; y = Phaser.Math.Between(0, H); }
+
+    const glitch = this.glitches.create(x, y, 'glitch');
+    glitch.body.setSize(28, 28);
+    glitch.setDepth(4);
+    glitch.hp = SETTINGS.glitchHealth;
+    glitch.speed = SETTINGS.glitchSpeed * Phaser.Math.FloatBetween(0.85, 1.15);
+  }</code></pre></div>
+  
+</li>
+<li class="step type">
+  <div class="step-head"><span class="badge type">Type it</span><h3>Make glitches chase</h3></div>
+  <p>In update(), loop over every glitch and tell it to move toward the hero at its own speed. Because update() runs 60 times a second, the glitches keep turning to follow you.</p>
+  <p class="where">Add this on the lines under:</p><pre class="anchor"><code>this.hero.setVelocity(move.x * this.stats.speed, move.y * this.stats.speed);</code></pre><div class="code-wrap"><button type="button">Copy</button><pre class="code" data-lang="js"><code>    // Glitches chase the hero. / Los glitches persiguen al héroe.
+    this.glitches.getChildren().forEach((glitch) =&gt; {
+      this.physics.moveToObject(glitch, this.hero, glitch.speed);
+    });</code></pre></div>
+  <div class="result"><strong>Press Run.</strong> Press Run. Glitches appear at the edges and swarm toward you, and your blaster pops them. They cannot hurt you yet.</div>
+</li>
+<li class="step type">
+  <div class="step-head"><span class="badge type">Type it</span><h3>Let glitches hurt the hero</h3></div>
+  <p>Add a second overlap for hero vs glitch, and a timer variable invulnerableUntil that gives the hero one second of safety after a hit. The method takes one health, shakes the screen, pops the glitch and makes the hero blink. For now, when health hits 0 we just restart the scene.</p>
+  <p class="where">Add this on the lines under:</p><pre class="anchor"><code>this.nextShot = 0;</code></pre><div class="code-wrap"><button type="button">Copy</button><pre class="code" data-lang="js"><code>    this.invulnerableUntil = 0;</code></pre></div><p class="where">Add this on the lines under:</p><pre class="anchor"><code>this.physics.add.overlap(this.bullets, this.glitches, this.onBulletHitsGlitch, null, this);</code></pre><div class="code-wrap"><button type="button">Copy</button><pre class="code" data-lang="js"><code>    this.physics.add.overlap(this.hero, this.glitches, this.onGlitchHitsHero, null, this);</code></pre></div><p class="where">Add this on the lines under:</p><pre class="anchor"><code>// New methods go below this line.</code></pre><div class="code-wrap"><button type="button">Copy</button><pre class="code" data-lang="js"><code>  // A glitch touched the hero. / Un glitch tocó al héroe.
+  onGlitchHitsHero(hero, glitch) {
+    if (this.time.now &lt; this.invulnerableUntil) return;
+    this.invulnerableUntil = this.time.now + 1000;
+    this.stats.health -= 1;
+    this.cameras.main.shake(140, 0.006);
+    this.pop.explode(6, glitch.x, glitch.y);
+    glitch.destroy();
+    this.tweens.add({ targets: this.hero, alpha: 0.25, duration: 80, yoyo: true, repeat: 5,
+      onComplete: () =&gt; this.hero.setAlpha(1) });
+    if (this.stats.health &lt;= 0) this.scene.restart();
+  }</code></pre></div>
+  <div class="result"><strong>Press Run.</strong> Press Run. Now it is a real fight: let five glitches touch you and the game restarts. Next week you will add a health display, waves and a proper game over.</div>
+</li></ol>
+  </section>
+
+  <section class="box"><h2>Try it</h2><ul><li>In SETTINGS, set glitchSpeed to 20, then 160. Press Run each time. At what speed can you still outrun them?</li><li>Open the Tweak tab and drag spawnDelay. A small number means a new glitch more often. Find the number where you can barely keep up.</li><li>Change heroHealth to 1, then to 10. Which one makes you play more carefully?</li><li>Team up the swarm and your blaster: raise glitchSpeed and lower fireDelay together. Can you make a hard game that is still fair?</li></ul></section>
+  <section class="box"><h2>Make it yours</h2><ul><li>Make your swarm tell a story. Pick a glitchColor and edit GLITCH_ART so the enemies look like bugs, ghosts, slimes or anything you want to fight.</li><li>Find this.cameras.main.shake(140, 0.006) inside onGlitchHitsHero(). The first number is how long the shake lasts, in milliseconds. The second is how strong. Try 400 and 0.02. Which feels best?</li><li>Create three difficulty levels called Easy, Normal and Hard. Write down the heroHealth, glitchSpeed and spawnDelay for each. Test them all, then leave your favorite in SETTINGS.</li><li>Swap seats with a neighbor and play their game for one minute. Tell them one thing that felt great and one number you would change.</li></ul></section>
+  <section class="box"><h2>Stretch challenge</h2><ul><li>See the hitboxes. Near the bottom of the file, find arcade: { debug: false } and change it to true. Run the game. Why are the boxes smaller than the pictures? (Hint: look at body.setSize(26, 30) for the hero and body.setSize(28, 28) for glitches.)</li><li>Make the game get harder over time. (Hint: this.spawner is the timer event. Its delay can be changed while the game runs. In update(time), you could lower this.spawner.delay a little, but never below 300.)</li><li>Make the safety time a setting. Right now the 1000 in onGlitchHitsHero() is hidden inside the code. Add a new SETTINGS line, such as heroSafeTime: 1000, and use it in that method in place of 1000.</li></ul></section>
+  
+  <section class="box tip"><h2>Debugging tip</h2><p>Error right after Run in the middle of this week? Steps 3 and 4 go together: the timer calls spawnGlitch(), so if you have not written it yet, the game cannot find it. Finish both steps before you press Run. If glitches appear but never chase you, check that the chase loop is inside update() and not create(). If nothing hurts you, check the second overlap line.</p></section>
+  <section class="box catchup"><h2>Stuck, or missed a week?</h2>
+    <p>In the playground, the week picker at the top switches to any week's starting code, and <strong>Catch up</strong> loads the finished code for this week. Your own code is always kept safe, and you can get it back.</p>
+    <p><a class="btn alt" href="../../play/index.html?week=4&lang=en">See this week's finished code</a></p></section>
+  <section class="box reflect"><h2>Before you go</h2><ul class="lines"><li>One thing I learned today:</li><li>One thing I am proud of:</li><li>One thing I want to change next time:</li></ul></section>
+</main>
+<script>
+document.querySelectorAll('.code-wrap button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var t = b.parentNode.querySelector('code').textContent;
+    var done = function () { var o = b.textContent; b.textContent = "Copied!"; setTimeout(function () { b.textContent = o; }, 1200); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, done); else done();
+  });
+});
+</script>
+</body></html>

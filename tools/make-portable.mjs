@@ -10,7 +10,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'dist', 'portable');
 
 // Make sure the generated files are fresh.
-for (const script of ['build.mjs', 'build-course.mjs']) {
+for (const script of ['build.mjs', 'build-course.mjs', 'build-steam.mjs']) {
   const build = spawnSync(process.execPath, [join(root, 'tools', script)], { stdio: 'inherit' });
   if (build.status !== 0) process.exit(build.status ?? 1);
 }
@@ -31,6 +31,8 @@ for (const f of ['index.html', 'course.css', 'slides.css']) {
 for (const d of ['en', 'es', 'slides']) {
   cpSync(join(root, 'course', d), join(out, 'course', d), { recursive: true });
 }
+// STEAM-night kit: station guide, take-home cards, flyer, sign-up sheet.
+cpSync(join(root, 'steam'), join(out, 'steam'), { recursive: true });
 cpSync(join(root, 'vendor', 'codemirror'), join(out, 'vendor', 'codemirror'), { recursive: true });
 // Phaser itself is embedded in runtime.generated.js; ship its license alongside.
 mkdirSync(join(out, 'vendor', 'phaser'), { recursive: true });

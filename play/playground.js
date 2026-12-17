@@ -12,6 +12,11 @@
   /* ------------------------------------------------------------------ */
   var I18N = {
     en: {
+      nextPlayer: 'Next player ↺', questNext: 'Next ▶', questDone: 'Great job!',
+      q1t: 'Quest 1: Play!', q1x: 'Move with the arrow keys or WASD, or drag with your finger. Zap the glitches and do not let them catch you!',
+      q2t: 'Quest 2: Tweak it!', q2x: 'Slide the sliders and pick colors to change the game. Try a super fast hero!',
+      q3t: 'Quest 3: Type real code!', q3x: 'The number on the yellow line is selected. Type a new one, like 100, then press Run. A smaller fireDelay means a faster blaster!',
+      q4t: 'You did it!', q4x: 'You just changed a real game with real code. Take a card to keep building at home!', q3ok: 'It worked! Look at that blaster!',
       run: '▶ Run', art: '🎨 Art', share: 'Share', export: 'Save file', reset: 'Reset', catchUp: 'Catch up', restore: 'Get my game back', restoredSwap: 'Swapped with your saved game. Press the button again to swap back.',
       downloadCode: 'Download code (.js)', openCode: 'Open a code file…', codeSaved: 'Code file saved!', codeOpened: 'Code file opened.', codeBad: 'That file could not be read as code.',
       weekFree: 'Free play: the finished game', week: 'Week', bonus: 'bonus',
@@ -36,6 +41,11 @@
       linkTooLong: 'This link is a bit long. If it will not paste, use "Save file" instead.'
     },
     es: {
+      nextPlayer: 'Siguiente jugador ↺', questNext: 'Siguiente ▶', questDone: '¡Buen trabajo!',
+      q1t: 'Misión 1: ¡Juega!', q1x: 'Muévete con las flechas o WASD, o arrastra con el dedo. ¡Dispara a los glitches y no dejes que te atrapen!',
+      q2t: 'Misión 2: ¡Modifícalo!', q2x: 'Mueve los controles y elige colores para cambiar el juego. ¡Prueba un héroe superrápido!',
+      q3t: 'Misión 3: ¡Escribe código de verdad!', q3x: 'El número de la línea amarilla está seleccionado. Escribe uno nuevo, como 100, y presiona Ejecutar. ¡Un fireDelay más pequeño es un cañón más rápido!',
+      q4t: '¡Lo lograste!', q4x: 'Acabas de cambiar un juego real con código real. ¡Toma una tarjeta para seguir creando en casa!', q3ok: '¡Funcionó! ¡Mira ese cañón!',
       run: '▶ Ejecutar', art: '🎨 Arte', share: 'Compartir', export: 'Guardar archivo', reset: 'Reiniciar', catchUp: 'Ponerme al día', restore: 'Recuperar mi juego', restoredSwap: 'Se cambió por tu juego guardado. Presiona el botón otra vez para volver.',
       downloadCode: 'Descargar código (.js)', openCode: 'Abrir un archivo de código…', codeSaved: '¡Archivo de código guardado!', codeOpened: 'Archivo de código abierto.', codeBad: 'No se pudo leer ese archivo como código.',
       weekFree: 'Juego libre: el juego terminado', week: 'Semana', bonus: 'extra',
@@ -182,8 +192,11 @@
   /* Editor                                                              */
   /* ------------------------------------------------------------------ */
   // In play-only view (someone else's game) we must never overwrite the viewer's own saved game.
-  var persist = true;
-  var startCode = store(currentKey()) || checkpointFor(slot) || window.STARTER.game;
+  var station = /[?&]station=1/.test(window.location.search);
+  var persist = !station;
+  var startCode = station ? (CHECK.free || window.STARTER.game)
+    : (store(currentKey()) || checkpointFor(slot) || window.STARTER.game);
+  if (station) { slot = 'free'; document.body.classList.add('station'); }
 
   var cm = CodeMirror($('editor'), {
     value: startCode,
@@ -271,6 +284,7 @@
     lastErrorLine = null;
     if (persist) store(currentKey(), cm.getValue());
     preview.srcdoc = previewHtml(cm.getValue());
+    if (station) questAfterRun();
     setTimeout(function () { try { preview.focus(); } catch (e) { /* ignore */ } }, 50);
   }
 
@@ -531,6 +545,7 @@
     store(LANG_KEY, lang);
     applyLanguage();
     if (!$('tweak').hidden) renderTweak();
+    if (station) renderQuest();
     run();
   });
 
@@ -657,9 +672,111 @@
     }
   }
 
+  /* ------------------------------------------------------------------ */
+  /* Station mode (?station=1): a guided 10-minute visit for STEAM night */
+  /* Nothing is saved. "Next player" puts everything back to the start.  */
+  /* ------------------------------------------------------------------ */
+  var QUESTS = 4;
+  var questIndex = 0;
+  var questDone = [];
+  var questLine = null;
+  var questOriginal = null;
+  var questAdvance = null;
+
+  function clearQuestLine() {
+    if (questLine !== null) { cm.removeLineClass(questLine, 'background', 'cm-quest-line'); questLine = null; }
+  }
+
+  function renderQuest() {
+    var steps = $('quest-steps');
+    steps.textContent = '';
+    for (var i = 0; i < QUESTS; i++) {
+      var li = document.createElement('li');
+      li.textContent = questDone[i] ? '✓' : String(i + 1);
+      if (i === questIndex) li.className = 'now';
+      else if (questDone[i]) li.className = 'done';
+      steps.appendChild(li);
+    }
+    $('quest-title').textContent = tr('q' + (questIndex + 1) + 't');
+    $('quest-text').textContent = tr('q' + (questIndex + 1) + 'x');
+    $('quest-next').hidden = questIndex === QUESTS - 1;
+    $('quest-next').textContent = tr('questNext');
+    $('quest').classList.toggle('pulse', !!questDone[questIndex] && questIndex < QUESTS - 1);
+  }
+
+  function setQuest(i) {
+    clearTimeout(questAdvance);
+    clearQuestLine();
+    questIndex = i;
+    if (i === 0 || i === 3) {
+      showTab('tweak');
+    } else if (i === 1) {
+      showTab('tweak');
+    } else if (i === 2) {
+      showTab('code');
+      var item = findSettings().filter(function (s) { return s.key === 'fireDelay'; })[0];
+      if (item) {
+        var text = cm.getLine(item.line);
+        var m = SETTING_LINE.exec(text);
+        var from = { line: item.line, ch: m[1].length };
+        var to = { line: item.line, ch: m[1].length + m[2].length };
+        questOriginal = m[2];
+        questLine = item.line;
+        cm.addLineClass(item.line, 'background', 'cm-quest-line');
+        cm.scrollIntoView({ line: item.line, ch: 0 }, 140);
+        cm.focus();
+        cm.setSelection(from, to);
+      }
+    }
+    renderQuest();
+  }
+
+  function questAfterRun() {
+    if (questIndex !== 2 || questLine === null || questDone[2]) return;
+    var m = SETTING_LINE.exec(cm.getLine(questLine) || '');
+    if (m && m[2] !== questOriginal) {
+      questDone[2] = true;
+      toast(tr('q3ok'));
+      renderQuest();
+      questAdvance = setTimeout(function () { questDone[2] = true; setQuest(3); }, 2200);
+    }
+  }
+
+  cm.on('change', function (inst, change) {
+    if (station && change.origin === 'tweak' && questIndex === 1 && !questDone[1]) {
+      questDone[1] = true;
+      renderQuest();
+    }
+  });
+
+  function nextPlayer() {
+    clearTimeout(questAdvance);
+    clearTimeout(tweakRunTimer);
+    questDone = [];
+    cm.setValue(CHECK.free || window.STARTER.game);
+    cm.clearHistory();
+    clearErrorLine();
+    errorbar.hidden = true;
+    setQuest(0);
+    run();
+  }
+
+  $('quest-next').addEventListener('click', function () {
+    questDone[questIndex] = true;
+    setQuest(Math.min(QUESTS - 1, questIndex + 1));
+  });
+  $('btn-nextplayer').addEventListener('click', nextPlayer);
+
   $('btn-catchup').hidden = !finishedFor(slot);
   refreshRestore();
   applyLanguage();
   showTab('code');
-  startFromHash();
+  if (station) {
+    $('quest').hidden = false;
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    setQuest(0);
+    run();
+  } else {
+    startFromHash();
+  }
 })();

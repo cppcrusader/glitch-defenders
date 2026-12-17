@@ -22,6 +22,7 @@ but not yet opened straight from `file://` on a Chromebook.
 | `course/content/` | **Source of truth for the course**: one bilingual file per week (`week-N.mjs`) plus `facilitator.mjs` |
 | `course/scaffold/` | The week 1 starting code. Each week's later steps are applied on top of it |
 | `course/{en,es,slides}/`, `course/index.html` | Generated handouts, slides and facilitator guide (committed so Pages can serve them) |
+| `steam/` | **Generated** STEAM-night kit: station guide (EN/ES), take-home cards with QR, flyer, sign-up sheet. Source: `tools/build-steam.mjs` |
 | `starter/game.js` | The finished game, **generated** from the course steps. Do not edit by hand |
 | `vendor/` | Phaser 4.3.0 and CodeMirror 5, vendored so nothing loads from a CDN |
 | `tools/` | Build, local server and portable-build scripts (Node 18+, no dependencies) |
@@ -53,6 +54,10 @@ Generated files are committed on purpose so GitHub Pages can serve the repo
 as-is. Edit `course/content/*.mjs` or `play/kit.js`, then run `npm run build` and
 `npm run check` before committing. To see what a week's code looks like, run
 `node tools/show-week.mjs N [start|end]`.
+
+STEAM-night station: open `play/index.html?station=1` (add `&lang=es` for Spanish). It runs a guided
+10-minute visit (play, tweak, type one number), saves nothing, and **Next player ↺** resets it. QR codes
+point to `SITE_URL` in `tools/lib/site.mjs`: change it if the site moves, then `npm run build`.
 
 The playground accepts `?week=N` (open at that week's starting code) and
 `?lang=en|es`.

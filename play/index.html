@@ -13,6 +13,7 @@
     <a class="brand" href="../index.html" id="brand">Glitch Defenders</a>
     <select id="week" class="week" aria-label="Week / Semana"></select>
     <div class="spacer"></div>
+    <button id="btn-nextplayer" hidden data-i18n="nextPlayer">Next player ↺</button>
     <button id="btn-run" class="primary" data-i18n="run" aria-keyshortcuts="Control+Enter">▶ Run</button>
     <a id="btn-art" class="btn-like" href="art.html" target="_blank" rel="noopener" data-i18n="art">🎨 Art</a>
     <button id="btn-share" data-i18n="share">Share</button>
@@ -29,6 +30,12 @@
       <option value="es">Español</option>
     </select>
   </header>
+
+  <section id="quest" class="quest" hidden aria-live="polite">
+    <ol id="quest-steps" class="quest-steps" aria-hidden="true"></ol>
+    <div class="quest-body"><strong id="quest-title"></strong> <span id="quest-text"></span></div>
+    <button id="quest-next" class="primary"></button>
+  </section>
 
   <main class="panes">
     <section class="editor-pane">

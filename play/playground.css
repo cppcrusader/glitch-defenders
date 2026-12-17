@@ -110,3 +110,21 @@ body.play-only .preview-pane { flex: 1 1 100%; }
 .btn-like { display:inline-flex; align-items:center; font: inherit; color: var(--text); background:#2a1f50; border:1px solid var(--line); border-radius:8px; padding:8px 12px; min-height:40px; cursor:pointer; }
 .btn-like:hover { background:#352868; }
 .btn-like:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ---- STEAM-night station mode (?station=1) ---- */
+.quest { display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding:10px 14px; background:#24185a; border-bottom:2px solid var(--accent); font-size:18px; }
+.quest[hidden] { display:none; }
+.quest-steps { display:flex; gap:6px; list-style:none; margin:0; padding:0; }
+.quest-steps li { width:34px; height:34px; border-radius:50%; display:grid; place-items:center; font-weight:800; background:#2a1f50; border:2px solid var(--line); color:var(--muted); }
+.quest-steps li.now { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+.quest-steps li.done { border-color:#5be37d; color:#5be37d; }
+.quest-body { flex:1 1 320px; }
+.quest-body strong { color:var(--accent); }
+.quest button { min-height:48px; font-size:17px; }
+body.station #week, body.station #btn-share, body.station #btn-export, body.station #btn-catchup,
+body.station #btn-restore, body.station #btn-reset, body.station #btn-art, body.station .saved { display:none !important; }
+body.station #btn-nextplayer { display:inline-block; }
+.cm-quest-line { background: rgba(255, 204, 51, .22); }
+.quest.pulse #quest-next { animation: questPulse 1s ease-in-out infinite; }
+@keyframes questPulse { 50% { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .quest.pulse #quest-next { animation:none; } }

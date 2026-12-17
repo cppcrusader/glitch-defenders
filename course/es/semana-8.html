@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semana 8: Hazlo tuyo · Glitch Defenders</title>
+<link rel="stylesheet" href="../course.css">
+</head>
+<body class="handout">
+<header class="top">
+  <a class="brand" href="../index.html?lang=es">Glitch Defenders</a>
+  <nav>
+    <a href="../index.html?lang=es">Todas las semanas</a>
+    <a href="../slides/es/semana-8.html">Diapositivas</a>
+    <a href="../en/week-8.html" hreflang="en">English</a>
+    <button type="button" onclick="window.print()">Imprimir</button>
+  </nav>
+</header>
+<main>
+  <p class="kicker">Extra · Semana 8 · 60 min · Semana extra opcional</p>
+  <h1>Hazlo tuyo</h1>
+  <p class="tagline">Una pantalla de título, un récord guardado, una mejora nueva y un juego con tu propio sello.</p>
+  <p class="actions"><a class="btn" href="../../play/index.html?week=8&lang=es">▶ Abrir el taller al comienzo de esta semana</a></p>
+
+  <section class="box story"><h2>La misión</h2><p>Tu juego funciona. Ahora haz que sea inconfundiblemente tuyo. Hoy tendrá una pantalla de título, un récord que sigue ahí mañana y una mejora nueva que tú inventas. Luego miramos atrás lo que construiste, porque empezaste con una pantalla vacía y ahora tienes un juego de verdad. ¿Te saltaste la semana 7? No hay problema. Elige &quot;Inicio de la semana 8&quot; en el selector de semanas y ya tendrás al jefe en su lugar.</p></section>
+  <section class="box"><h2>Al terminar hoy puedes…</h2><ul><li>Añadir una segunda escena a un juego: una pantalla de título.</li><li>Guardar el mejor puntaje con Kit.Storage para que siga ahí la próxima vez.</li><li>Añadir una mejora nueva agregando una sola línea a una lista.</li><li>Mirar atrás lo que construiste y elegir qué aprender después.</li></ul></section>
+  <section class="box"><h2>Palabras para conocer</h2><dl class="words"><div class="word"><dt>escena <span class="en">(scene)</span></dt><dd>Una pantalla de un juego, como la pantalla de título o el juego principal. Un juego puede tener muchas escenas y cambiar entre ellas.</dd></div><div class="word"><dt>almacenamiento <span class="en">(storage)</span></dt><dd>Un lugar donde el navegador guarda valores después de cerrar la página. Se guarda solo en este dispositivo.</dd></div><div class="word"><dt>clave <span class="en">(key)</span></dt><dd>El nombre bajo el que se guarda un valor, como 'highScore'. Debes escribirlo exactamente igual para recuperar el valor.</dd></div><div class="word"><dt>arreglo (lista) <span class="en">(array (list))</span></dt><dd>Muchas cosas en una fila, escritas entre corchetes. Las mejoras son una lista, así que agregar una más es una línea nueva.</dd></div><div class="word"><dt>remix</dt><dd>Tomar algo que ya existe y cambiarlo para hacerlo tuyo.</dd></div></dl></section>
+
+  <section class="build"><h2>Constrúyelo</h2>
+  <p class="hint"><span class="badge type">Escríbelo</span> Escribe este tú mismo. Escribir enseña a tus dedos y a tu cerebro.<br><span class="badge paste">Pégalo y luego léelo</span> Este es largo. Pégalo y luego léelo despacio para encontrar las partes que ya conoces.</p><ol class="steps"><li class="step type">
+  <div class="step-head"><span class="badge type">Escríbelo</span><h3>Palabras nuevas</h3></div>
+  <p>Agrega las palabras para la pantalla de título, el mejor puntaje y una mejora nueva. Agrega las de inglés debajo de boss y las de español debajo de la línea boss en español.</p>
+  <p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>boss: 'BOSS INCOMING!',</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>    title: 'GLITCH DEFENDERS', best: 'Best', start: 'Tap or press SPACE to start',
+    life: 'Extra heart',</code></pre></div><p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>boss: '¡LLEGA EL JEFE!',</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>    title: 'GLITCH DEFENDERS', best: 'Récord', start: 'Toca o presiona ESPACIO para empezar',
+    life: 'Corazón extra',</code></pre></div>
+  
+</li>
+<li class="step paste">
+  <div class="step-head"><span class="badge paste">Pégalo y luego léelo</span><h3>Una pantalla de título</h3></div>
+  <p>Un juego puede tener más de una escena. Esta segunda escena es la pantalla de título: muestra a tu héroe y a un glitch cara a cara, el mejor puntaje guardado en este dispositivo y empieza el juego cuando tocas o presionas ESPACIO. Kit.Storage.get recuerda valores entre partidas, incluso después de cerrar la página.</p>
+  <p class="where">Agrega esto en las líneas encima de:</p><pre class="anchor"><code>// ===== START THE GAME</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>// ===== THE TITLE SCREEN / LA PANTALLA DE TÍTULO =====
+class TitleScene extends Phaser.Scene {
+  constructor() {
+    super('Title');
+  }
+
+  create() {
+    const W = this.scale.width;
+    const H = this.scale.height;
+
+    makeArt(this);
+    this.add.image(W / 2, H / 2, 'floor');
+    this.add.image(W / 2 - 110, H / 2 + 20, 'hero').setScale(2);
+    this.add.image(W / 2 + 110, H / 2 + 20, 'glitch').setScale(2);
+
+    this.add.text(W / 2, H / 2 - 120, words.title,
+      { fontFamily: 'system-ui, sans-serif', fontSize: '56px', fontStyle: 'bold', color: SETTINGS.heroColor })
+      .setOrigin(0.5);
+    const best = Kit.Storage.get('highScore', 0);
+    this.add.text(W / 2, H / 2 - 60, words.best + ': ' + best,
+      { fontFamily: 'system-ui, sans-serif', fontSize: '24px', color: '#ffe680' })
+      .setOrigin(0.5);
+
+    const start = this.add.text(W / 2, H / 2 + 130, words.start,
+      { fontFamily: 'system-ui, sans-serif', fontSize: '22px', color: '#ffffff' })
+      .setOrigin(0.5);
+    this.tweens.add({ targets: start, alpha: 0.3, duration: 700, yoyo: true, repeat: -1 });
+
+    this.input.once('pointerdown', () =&gt; this.scene.start('Main'));
+    this.input.keyboard.once('keydown-SPACE', () =&gt; this.scene.start('Main'));
+  }
+}</code></pre></div><p class="where">Busca esto:</p><pre class="anchor"><code>  scene: [MainScene],</code></pre><p class="where">Reemplázalo con:</p><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>  scene: [TitleScene, MainScene],</code></pre></div>
+  <div class="result"><strong>Presiona Ejecutar.</strong> Presiona Ejecutar. Primero aparece la pantalla de título. Toca para jugar.</div>
+</li>
+<li class="step type">
+  <div class="step-head"><span class="badge type">Escríbelo</span><h3>Recuerda el mejor puntaje</h3></div>
+  <p>Cuando termina el juego, compara el puntaje con el mejor guardado. Si el nuevo es mayor, guárdalo con Kit.Storage.set. Luego muestra los dos en la pantalla de fin de juego. Math.max elige el mayor de dos números.</p>
+  <p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>playSound('gameover');</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>    // Remember the best score. / Recuerda el mejor puntaje.
+    const best = Kit.Storage.get('highScore', 0);
+    if (this.score &gt; best) Kit.Storage.set('highScore', this.score);</code></pre></div><p class="where">Busca esto:</p><pre class="anchor"><code>    this.add.text(W / 2, H / 2 + 20, words.score + ': ' + this.score,</code></pre><p class="where">Reemplázalo con:</p><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>    this.add.text(W / 2, H / 2 + 20, words.score + ': ' + this.score + '   ' + words.best + ': ' + Math.max(best, this.score),</code></pre></div>
+  <div class="result"><strong>Presiona Ejecutar.</strong> Juega una partida, pierde y vuelve a la pantalla de título presionando Ejecutar. Tu mejor puntaje está ahí. ¡Supéralo!</div>
+</li>
+<li class="step type">
+  <div class="step-head"><span class="badge type">Escríbelo</span><h3>Inventa una mejora nueva</h3></div>
+  <p>La lista de mejoras es solo una lista de cartas. Agrega una más: Corazón extra, que sube tu vida máxima y cura uno. Fíjate que solo agregaste una línea. Ese es el poder de construir cosas como listas.</p>
+  <p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>{ label: words.heal,</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>      { label: words.life, apply: () =&gt; { this.stats.maxHealth += 1; this.stats.health += 1; } },</code></pre></div>
+  
+</li></ol>
+  </section>
+
+  <section class="box"><h2>Pruébalo</h2><ul><li>Cambia heroColor en la pestaña Ajustes. La pantalla de título, el héroe y las palabras del título cambian de color. (El texto del título también usa heroColor.)</li><li>Pon heroHealth en 1, juega hasta perder y luego vuelve a ponerlo como estaba. Es la forma más rápida de comprobar que tu mejor puntaje se guarda.</li><li>Cambia bgColor y glitchColor para crear un mundo con su propio ambiente: una noche de misterio, un país de dulces, el fondo del mar. Mira primero la pantalla de título para ver el resultado.</li><li>Prueba glitchSpeed, spawnDelay y bossEvery juntos para crear la dificultad que quieres. Pide a un amigo que lo juegue y diga si se siente fácil, justo o demasiado difícil.</li></ul></section>
+  <section class="box"><h2>Hazlo tuyo</h2><ul><li>Dibuja un héroe nuevo en HERO_ART. Aparece en el juego y en la pantalla de título. Prueba un mago, un gato o un cohete. (a es el color principal, k es oscuro, w es blanco y . es vacío.)</li><li>Haz un remix de los glitches. Redibuja GLITCH_ART y cambia glitchColor. Hazlos más rápidos o más duros con glitchSpeed y glitchHealth. El jefe también usa GLITCH_ART, a menos que la semana pasada hicieras tu propio arte para el jefe.</li><li>Reescribe las palabras en TEXT: el nombre de tu juego en title, el mensaje de ¡GLITCHEADO! en gameOver, la pista. Recuerda cambiar tanto el inglés como el español.</li><li>Inventa una segunda carta de mejora. Agrega una línea a la lista upgrades en levelUp, como { label: words.myCard, apply: () =&gt; { this.stats.damage += 2; } }. Agrega myCard a TEXT en los dos idiomas. Los valores que puedes cambiar son speed, fireDelay (menos es más rápido), damage, health y maxHealth. En cada subida de nivel solo salen 3 cartas al azar, así que quizá necesites varios niveles para ver la tuya.</li></ul></section>
+  <section class="box"><h2>Reto extra</h2><ul><li>Guarda la mejor oleada que alcanzaste, no solo el mejor puntaje. Pista: en endGame, usa Kit.Storage.get('bestWave', 0) y Kit.Storage.set('bestWave', this.wave), y muéstrala en la pantalla de título con otro this.add.text y una palabra nueva en TEXT.</li><li>Añade una tercera escena, una pantalla de &quot;Cómo jugar&quot;. Pista: copia la forma de TitleScene, dale un nombre nuevo en super('HowTo'), ponla arriba de la línea que inicia el juego y agrégala a la lista scene:. La primera escena de la lista se ejecuta primero. Usa this.scene.start('HowTo') donde el título ahora inicia 'Main'.</li><li>Haz que el héroe de la pantalla de título suba y baje. Pista: guarda la imagen en una variable (const heroImage = this.add.image(...)) y usa this.tweens.add con yoyo: true y repeat: -1, como el texto de inicio que parpadea.</li></ul></section>
+  <section class="box extra"><h2>Mira atrás lo que construiste</h2><ul><li>En la semana 1 tenías una pantalla vacía. Ahora tu juego tiene un héroe, glitches, auto-apuntado, oleadas, mejoras, sonido, un jefe y una pantalla de título. Tú lo escribiste.</li><li>Conversa con un compañero: ¿Qué línea de código entiendes ahora que te confundía en la semana 1?</li><li>¿Qué error te tomó más tiempo encontrar? ¿Cómo lo encontraste al fin? Encontrar errores es una habilidad real y la practicaste.</li><li>¿Qué agregarías después si tuvieras una semana más?</li></ul></section>
+<section class="box extra"><h2>Sigue aprendiendo</h2><ul><li>El sitio de Phaser (phaser.io) tiene una página de Ejemplos llena de juegos pequeños y trucos. La mayoría de las ideas funcionan igual aquí, aunque algunos nombres pueden ser un poco distintos.</li><li>Tu navegador tiene herramientas para desarrolladores. Presiona F12 (en una Chromebook, Ctrl+Shift+J) y abre la Consola para ver mensajes y errores de cualquier página web.</li><li>Presiona Guardar archivo para tener tu juego como una sola página web. Ábrela con un editor de texto (Bloc de notas, TextEdit o cualquier editor de código gratis) y podrás editarla sin el taller. Ábrela en un navegador para jugar.</li><li>Haz un remix del juego de un amigo desde un enlace compartido. Luego explícale qué cambiaste.</li></ul></section>
+<section class="box extra"><h2>¿Dónde se guarda mi mejor puntaje?</h2><ul><li>Tu mejor puntaje se guarda en el navegador, solo en este dispositivo. No va a internet y no te sigue a otra computadora.</li><li>Si alguien borra los datos del navegador (cookies y datos de sitios), o si un dispositivo compartido se reinicia de fábrica, tu mejor puntaje se borra. Es normal, no es un error.</li><li>Un enlace para compartir o un archivo guardado lleva el código de tu juego, pero no tu mejor puntaje. Quien lo abra empieza en cero.</li></ul></section>
+  <section class="box tip"><h2>Consejo para depurar</h2><p>¿No aparece la pantalla de título al presionar Ejecutar? La lista scene: cerca del final debe empezar con TitleScene, y la clase TitleScene debe estar arriba de la línea que inicia el juego. ¿El mejor puntaje siempre es cero? La clave debe escribirse exactamente igual en get y en set: 'highScore' con S mayúscula. Un error de escritura crea una caja nueva vacía y el valor nunca se encuentra. Además, el mejor puntaje solo se guarda cuando termina la partida.</p></section>
+  <section class="box catchup"><h2>¿Atascado o faltaste una semana?</h2>
+    <p>En el taller, el selector de semana de arriba cambia al código inicial de cualquier semana, y <strong>Ponerme al día</strong> carga el código terminado de esta semana. Tu propio código siempre se guarda y puedes recuperarlo.</p>
+    <p><a class="btn alt" href="../../play/index.html?week=free&lang=es">Ver el código terminado de esta semana</a></p></section>
+  <section class="box reflect"><h2>Antes de irte</h2><ul class="lines"><li>Una cosa que aprendí hoy:</li><li>Una cosa de la que estoy orgulloso/a:</li><li>Una cosa que quiero cambiar la próxima vez:</li></ul></section>
+</main>
+<script>
+document.querySelectorAll('.code-wrap button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var t = b.parentNode.querySelector('code').textContent;
+    var done = function () { var o = b.textContent; b.textContent = "¡Copiado!"; setTimeout(function () { b.textContent = o; }, 1200); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, done); else done();
+  });
+});
+</script>
+</body></html>

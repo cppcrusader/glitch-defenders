@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semana 5: Sube de nivel · Glitch Defenders</title>
+<link rel="stylesheet" href="../course.css">
+</head>
+<body class="handout">
+<header class="top">
+  <a class="brand" href="../index.html?lang=es">Glitch Defenders</a>
+  <nav>
+    <a href="../index.html?lang=es">Todas las semanas</a>
+    <a href="../slides/es/semana-5.html">Diapositivas</a>
+    <a href="../en/week-5.html" hreflang="en">English</a>
+    <button type="button" onclick="window.print()">Imprimir</button>
+  </nav>
+</header>
+<main>
+  <p class="kicker">Semana 5 · 60 min</p>
+  <h1>Sube de nivel</h1>
+  <p class="tagline">Mejoras, sonido y los detalles que hacen que un juego se sienta bien.</p>
+  <p class="actions"><a class="btn" href="../../play/index.html?week=5&lang=es">▶ Abrir el taller al comienzo de esta semana</a></p>
+
+  <section class="box story"><h2>La misión</h2><p>Tu juego funciona, pero ¿se siente bien? Piensa en tu juego favorito. El estallido cuando algo explota, la pantalla que tiembla cuando te golpean, el &quot;ding&quot; al subir de nivel. Hoy agregas lo que convierte un proyecto en un juego que la gente quiere volver a jugar. También construyes la pantalla de mejoras: haz explotar suficientes glitches y el juego se detiene para que elijas cómo se hace más fuerte tu héroe.</p></section>
+  <section class="box"><h2>Al terminar hoy puedes…</h2><ul><li>Agregar sonido al juego con una función ayudante.</li><li>Explicar qué hace subir de nivel: contar glitches, pausar, ofrecer una elección y continuar.</li><li>Leer un bloque largo de código pegado y encontrar la lista de mejoras, la barajada y las cartas.</li><li>Describir tres cosas que hacen que un juego &quot;se sienta&quot; bien, y ajustarlas.</li></ul></section>
+  <section class="box"><h2>Palabras para conocer</h2><dl class="words"><div class="word"><dt>función <span class="en">(function)</span></dt><dd>Una receta de código con nombre que puedes usar una y otra vez, como playSound().</dd></div><div class="word"><dt>lista (arreglo) <span class="en">(array)</span></dt><dd>Una lista de cosas en orden, como la lista upgrades. El primer elemento es el número 0.</dd></div><div class="word"><dt>barajar <span class="en">(shuffle)</span></dt><dd>Mezclar una lista en un orden al azar, como barajar cartas, para que cada subida de nivel ofrezca elecciones distintas.</dd></div><div class="word"><dt>sensación de juego <span class="en">(game feel)</span></dt><dd>Cómo se siente jugar: el sonido, la sacudida de pantalla, los destellos y la velocidad que hacen que cada acción se sienta fuerte.</dd></div></dl></section>
+
+  <section class="build"><h2>Constrúyelo</h2>
+  <p class="hint"><span class="badge type">Escríbelo</span> Escribe este tú mismo. Escribir enseña a tus dedos y a tu cerebro.<br><span class="badge paste">Pégalo y luego léelo</span> Este es largo. Pégalo y luego léelo despacio para encontrar las partes que ya conoces.</p><ol class="steps"><li class="step type">
+  <div class="step-head"><span class="badge type">Escríbelo</span><h3>Dos últimos ajustes</h3></div>
+  <p>Cuántos glitches debes hacer explotar por nivel y un interruptor para el sonido (1 es sí, 0 es no).</p>
+  <p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>spawnDelay: 1100,</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>  killsPerLevel: 8,    // Glitches needed to level up | Glitches para subir de nivel [3-20]</code></pre></div><p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>killsPerLevel: 8,</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>  sound: 1,            // Sound: 1 on, 0 off | Sonido: 1 sí, 0 no [0-1]</code></pre></div>
+  
+</li>
+<li class="step type">
+  <div class="step-head"><span class="badge type">Escríbelo</span><h3>Agrega sonido</h3></div>
+  <p>Los sonidos los fabrica el navegador desde cero, así que no hay archivos que descargar. Agrega una pequeña función ayudante y llámala cuando pase algo. Una función es una receta con nombre que puedes usar una y otra vez.</p>
+  <p class="where">Agrega esto en las líneas encima de:</p><pre class="anchor"><code>// ===== THE GAME / EL JUEGO =====</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>// Plays a sound if sound is on. / Reproduce un sonido si el sonido está activado.
+function playSound(name) {
+  if (SETTINGS.sound) Kit.Sfx.play(name);
+}</code></pre></div><p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>this.physics.velocityFromRotation(angle, SETTINGS.bulletSpeed, bullet.body.velocity);</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>    playSound('shoot');</code></pre></div><p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>      this.pop.explode(10, glitch.x, glitch.y);
+      glitch.destroy();</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>      playSound('pop');</code></pre></div><p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>this.cameras.main.shake(140, 0.006);</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>    playSound('hurt');</code></pre></div><p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>this.spawner.delay = Math.max(300, SETTINGS.spawnDelay * Math.pow(0.9, this.wave - 1));</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>    playSound('wave');</code></pre></div><p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>this.hero.setTint(0xff5555);</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>    playSound('gameover');</code></pre></div>
+  <div class="result"><strong>Presiona Ejecutar.</strong> Presiona Ejecutar (sube un poco el volumen). Cada disparo, explosión, golpe y oleada tiene su sonido.</div>
+</li>
+<li class="step type">
+  <div class="step-head"><span class="badge type">Escríbelo</span><h3>Lleva la cuenta de glitches y niveles</h3></div>
+  <p>Cuatro variables nuevas: cuántos glitches has hecho explotar en este nivel, en qué nivel estás, cuántos necesitas para el siguiente y una bandera que pausa el juego mientras eliges una mejora.</p>
+  <p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>this.gameIsOver = false;</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>    this.kills = 0;
+    this.level = 1;
+    this.killsToLevel = SETTINGS.killsPerLevel;
+    this.choosingUpgrade = false;</code></pre></div><p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>this.waveText = this.add.text(W / 2, 10, '', style).setOrigin(0.5, 0).setDepth(20);</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>    this.levelText = this.add.text(14, 36, '', { ...style, fontSize: '16px', color: '#b8c4ff' }).setDepth(20);
+    this.hintText = this.add.text(W / 2, H - 18, words.hint,
+      { ...style, fontSize: '15px', color: '#b8c4ff' }).setOrigin(0.5, 1).setDepth(20);
+    this.tweens.add({ targets: this.hintText, alpha: 0, delay: 6000, duration: 1500 });</code></pre></div><p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>this.waveText.setText(words.wave + ' ' + this.wave);</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>    this.levelText.setText(words.level + ' ' + this.level + '   ' + this.kills + '/' + this.killsToLevel);</code></pre></div>
+  
+</li>
+<li class="step paste">
+  <div class="step-head"><span class="badge paste">Pégalo y luego léelo</span><h3>La pantalla de subir de nivel</h3></div>
+  <p>Cada vez que haces explotar suficientes glitches, el juego se pausa y muestra tres cartas de mejora. Es el trozo de código más largo del curso, así que pégalo. Luego léelo despacio: crea una lista de mejoras (cada una con un nombre y una función que cambia stats), la baraja y dibuja las primeras tres como cartas que puedes tocar o elegir con las teclas 1, 2, 3.</p>
+  <p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>      this.score += 10;</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>      this.kills += 1;
+      if (this.kills &gt;= this.killsToLevel) this.levelUp();</code></pre></div><p class="where">Busca esto:</p><pre class="anchor"><code>  update(time) {
+    if (this.gameIsOver) return;</code></pre><p class="where">Reemplázalo con:</p><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>  update(time) {
+    if (this.gameIsOver || this.choosingUpgrade) return;</code></pre></div><p class="where">Busca esto:</p><pre class="anchor"><code>    if (this.gameIsOver || this.time.now &lt; this.invulnerableUntil) return;</code></pre><p class="where">Reemplázalo con:</p><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>    if (this.gameIsOver || this.choosingUpgrade || this.time.now &lt; this.invulnerableUntil) return;</code></pre></div><p class="where">Busca esto:</p><pre class="anchor"><code>  spawnGlitch() {
+    if (this.gameIsOver) return;</code></pre><p class="where">Reemplázalo con:</p><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>  spawnGlitch() {
+    if (this.gameIsOver || this.choosingUpgrade) return;</code></pre></div><p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>// New methods go below this line.</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>  // Pause and pick an upgrade. / Pausa y elige una mejora.
+  levelUp() {
+    this.kills = 0;
+    this.level += 1;
+    this.killsToLevel = Math.round(this.killsToLevel * 1.25);
+    this.choosingUpgrade = true;
+    this.physics.pause();
+    this.spawner.paused = true;
+    this.waveTimer.paused = true;
+    this.hero.setVelocity(0, 0);
+    playSound('levelup');
+
+    const W = this.scale.width;
+    const H = this.scale.height;
+    const ui = this.add.container(0, 0).setDepth(100);
+    ui.add(this.add.rectangle(W / 2, H / 2, W, H, 0x000000, 0.6));
+    ui.add(this.add.text(W / 2, 90, words.levelUp,
+      { fontFamily: 'system-ui, sans-serif', fontSize: '32px', fontStyle: 'bold', color: '#ffffff' }).setOrigin(0.5));
+
+    const upgrades = [
+      { label: words.fire, apply: () =&gt; { this.stats.fireDelay = Math.max(90, this.stats.fireDelay * 0.8); } },
+      { label: words.damage, apply: () =&gt; { this.stats.damage += 1; } },
+      { label: words.speed, apply: () =&gt; { this.stats.speed *= 1.15; } },
+      { label: words.heal, apply: () =&gt; { this.stats.health = Math.min(this.stats.maxHealth, this.stats.health + 2); } },
+    ];
+    const choices = Phaser.Utils.Array.Shuffle(upgrades).slice(0, 3);
+
+    let chosen = false;
+    const pick = (upgrade) =&gt; {
+      if (chosen) return;
+      chosen = true;
+      upgrade.apply();
+      ui.destroy();
+      this.input.keyboard.off('keydown-ONE');
+      this.input.keyboard.off('keydown-TWO');
+      this.input.keyboard.off('keydown-THREE');
+      this.physics.resume();
+      this.spawner.paused = false;
+      this.waveTimer.paused = false;
+      this.choosingUpgrade = false;
+      this.refreshHud();
+    };
+
+    choices.forEach((upgrade, i) =&gt; {
+      const x = W / 2 + (i - 1) * 230;
+      const card = this.add.rectangle(x, H / 2 + 10, 200, 150, 0x2b2160)
+        .setStrokeStyle(3, color(SETTINGS.heroColor))
+        .setInteractive({ useHandCursor: true });
+      const number = this.add.text(x, H / 2 - 40, String(i + 1),
+        { fontFamily: 'system-ui, sans-serif', fontSize: '36px', color: SETTINGS.heroColor }).setOrigin(0.5);
+      const label = this.add.text(x, H / 2 + 25, upgrade.label,
+        { fontFamily: 'system-ui, sans-serif', fontSize: '20px', color: '#ffffff', align: 'center',
+          wordWrap: { width: 170 } }).setOrigin(0.5);
+      card.on('pointerover', () =&gt; card.setFillStyle(0x40328a));
+      card.on('pointerout', () =&gt; card.setFillStyle(0x2b2160));
+      card.on('pointerdown', () =&gt; pick(upgrade));
+      ui.add([card, number, label]);
+    });
+    this.input.keyboard.on('keydown-ONE', () =&gt; pick(choices[0]));
+    this.input.keyboard.on('keydown-TWO', () =&gt; choices[1] &amp;&amp; pick(choices[1]));
+    this.input.keyboard.on('keydown-THREE', () =&gt; choices[2] &amp;&amp; pick(choices[2]));
+  }</code></pre></div>
+  <div class="result"><strong>Presiona Ejecutar.</strong> Presiona Ejecutar y haz explotar 8 glitches. El juego se pausa y eliges una mejora. ¿Cuál te hace más fuerte?</div>
+</li>
+<li class="step type">
+  <div class="step-head"><span class="badge type">Escríbelo</span><h3>Pulido: un último detalle</h3></div>
+  <p>En este paso no hay código nuevo que escribir. Los pequeños detalles hacen que un juego se sienta terminado, y tu juego ya tiene muchos. La pantalla de subir de nivel reproduce una fanfarria. Comprueba que tu juego tiene: sacudida de pantalla al recibir golpes, un destello cuando golpeas a un glitch, una pista que se desvanece al inicio, un cartel en cada oleada y sonido en todas partes. Pruébalo un minuto completo y fíjate qué se siente bien.</p>
+  
+  
+</li></ol>
+  </section>
+
+  <section class="box"><h2>Pruébalo</h2><ul><li>En SETTINGS, cambia killsPerLevel a 3 y luego a 20. Presiona Ejecutar cada vez. ¿Cómo cambia el juego? ¿Qué número te da una subida de nivel en un buen momento?</li><li>Pon sound en 0 y juega 30 segundos. Luego vuelve a ponerlo en 1. ¿Qué extrañaste? (También puedes mover el control de sound en la pestaña Ajustes.)</li><li>Prueba fireDelay en 150 y luego en 900. Ahora combina los otros números: un blaster rápido con un killsPerLevel alto, o un blaster lento con uno bajo.</li><li>Cambia heroHealth y glitchSpeed para hacer el juego más fácil para un hermano menor o un amigo. ¿Puede llegar al Nivel 3?</li></ul></section>
+  <section class="box"><h2>Hazlo tuyo</h2><ul><li>Hazlo temblar. Busca this.cameras.main.shake(140, 0.006) en onGlitchHitsHero. El primer número es cuánto dura (en milisegundos), el segundo es qué tan fuerte. Prueba 300 y 0.02, luego 60 y 0.002. Demasiada sacudida marea a los jugadores: encuentra el mejor número.</li><li>Cambia los sonidos. Busca la línea playSound('pop') y prueba otro nombre: 'shoot', 'hurt', 'levelup', 'wave' o 'gameover'. ¿Un sonido más grave hace que las explosiones se sientan más grandes?</li><li>Haz explosiones más grandes. En onBulletHitsGlitch, busca this.pop.explode(10, glitch.x, glitch.y) y cambia el 10 por 30. Más chispas es más &quot;pum&quot;.</li><li>Cambia el destello al golpear. Un glitch brilla en blanco cuando lo golpean: busca setTintFill(0xffffff) y el 60 en delayedCall(60, ...). Prueba un destello más largo (150) o de otro color.</li><li>Ponle otro nombre a las mejoras. Reescribe fire, damage, speed y heal (y levelUp) en el bloque TEXT, en inglés y en español. Haz que las cartas suenen a poderes de tu propio juego.</li></ul></section>
+  <section class="box"><h2>Reto extra</h2><ul><li>Agrega una quinta mejora. (Pista: en levelUp(), busca la lista upgrades. Copia una línea, dale un label nuevo (texto simple entre comillas sirve) y cambia lo que hace apply. Para corazones extra, piensa en this.stats.maxHealth y this.stats.health.)</li><li>Haz que los niveles tarden cada vez más, o que sigan igual. (Pista: busca dónde levelUp() cambia this.killsToLevel. El 1.25 hace que cada nivel necesite como una cuarta parte más de glitches. ¿Qué haría un 1? ¿Y un 2?)</li><li>Agrega una pequeña sacudida cuando un glitch explota, para que se sienta crujiente. (Pista: dentro del bloque if (glitch.hp &lt;= 0) en onBulletHitsGlitch, llama a this.cameras.main.shake(...) con un tiempo pequeño y una fuerza muy pequeña.)</li></ul></section>
+  <section class="box extra"><h2>Lee el código de subir de nivel</h2><ul><li>Este es el bloque más largo del curso. No lo leas todo de una vez. Divídelo en cinco trabajos pequeños: (1) pausar el juego, (2) dibujar una pantalla oscura y un título, (3) crear la lista de mejoras, (4) barajarla y tomar tres, (5) dibujar las cartas y escuchar toques y teclas.</li><li>Encuentra la lista upgrades. Cada línea tiene un label (las palabras de la carta) y apply (una pequeña función que cambia this.stats). ¿Qué línea te da más vida? ¿Cuál te hace más rápido?</li><li>Encuentra Phaser.Utils.Array.Shuffle(upgrades).slice(0, 3). Shuffle mezcla la lista y slice(0, 3) se queda solo con las primeras tres. Por eso ves cartas distintas cada vez.</li><li>Encuentra choices.forEach. Se ejecuta una vez por cada carta. Fíjate en x = W / 2 + (i - 1) * 230: cada carta queda a 230 píxeles de la anterior. Cambia el 230 y mira qué pasa.</li><li>Encuentra pick. Ejecuta la mejora, destruye las cartas y reanuda todo. La línea let chosen = false es un booleano que evita que un doble toque elija dos mejoras.</li></ul></section>
+<section class="box extra"><h2>Prueba como un diseñador de juegos</h2><ul><li>Cambia de lugar con un compañero y míralo jugar un minuto sin decir nada. ¿Cuándo sonríe? ¿Cuándo se ve confundido?</li><li>Pregunta: &quot;¿Alguna vez quisiste dejarlo? ¿Era muy difícil o muy aburrido?&quot; Luego cambia un número para arreglarlo.</li><li>Pregunta: &quot;¿Qué mejora elegiste más? ¿Alguna es demasiado fuerte?&quot; Un buen juego hace que todas las opciones sean tentadoras.</li><li>Juega una vez sin sonido y otra con sonido. Fíjate cuánto de la &quot;diversión&quot; era el sonido.</li></ul></section>
+  <section class="box tip"><h2>Consejo para depurar</h2><p>¿No hay sonido? Revisa que sound sea 1 en SETTINGS y que el volumen de tu dispositivo esté alto. Algunos navegadores mantienen el sonido apagado hasta que toques o hagas clic en el juego una vez. ¿Se congela al subir de nivel y no pasa nada al elegir? Probablemente falta una parte del bloque levelUp() que pegaste: revisa que termine con una } de cierre y que todo esté dentro de la clase. Si te atascas, presiona &quot;Ponerme al día&quot; para cargar el código terminado de esta semana. Tu propio código queda a salvo y hay un botón para deshacer.</p></section>
+  <section class="box catchup"><h2>¿Atascado o faltaste una semana?</h2>
+    <p>En el taller, el selector de semana de arriba cambia al código inicial de cualquier semana, y <strong>Ponerme al día</strong> carga el código terminado de esta semana. Tu propio código siempre se guarda y puedes recuperarlo.</p>
+    <p><a class="btn alt" href="../../play/index.html?week=6&lang=es">Ver el código terminado de esta semana</a></p></section>
+  <section class="box reflect"><h2>Antes de irte</h2><ul class="lines"><li>Una cosa que aprendí hoy:</li><li>Una cosa de la que estoy orgulloso/a:</li><li>Una cosa que quiero cambiar la próxima vez:</li></ul></section>
+</main>
+<script>
+document.querySelectorAll('.code-wrap button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var t = b.parentNode.querySelector('code').textContent;
+    var done = function () { var o = b.textContent; b.textContent = "¡Copiado!"; setTimeout(function () { b.textContent = o; }, 1200); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, done); else done();
+  });
+});
+</script>
+</body></html>

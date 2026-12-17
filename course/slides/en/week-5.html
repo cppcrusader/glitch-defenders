@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 5: Level up · Slides</title>
+<link rel="stylesheet" href="../../slides.css">
+</head>
+<body class="deck">
+<div id="stage"><section class="slide title"><p class="kicker">Week 5</p><h1>Level up</h1><p class="tagline">Upgrades, sound and the details that make a game feel good.</p></section>
+<section class="slide story"><h2>The mission</h2><p class="big">Your game works, but does it feel good? Think about your favorite game. The boom when something explodes, the screen shaking when you get hit, the &quot;ding&quot; when you level up. Today you add the things that turn a project into a game people want to play again. You will also build the upgrade screen: pop enough glitches and the game stops so you can choose how your hero gets stronger.</p></section>
+<section class="slide list"><h2>By the end of today you can…</h2><ul><li>Add sound to the game with a helper function.</li><li>Explain what a level-up does: count kills, pause, offer a choice, then continue.</li><li>Read a long block of pasted code and find the upgrades list, the shuffle and the cards.</li><li>Describe three things that make a game &quot;feel&quot; good, and tune them.</li></ul></section>
+<section class="slide words"><h2>Words to know</h2><dl><div><dt>function</dt><dd>A named recipe of code you can use again and again, like playSound().</dd></div><div><dt>array</dt><dd>A list of things in order, like the upgrades list. The first item is number 0.</dd></div><div><dt>shuffle</dt><dd>To mix a list into a random order, like shuffling cards, so each level-up offers different choices.</dd></div><div><dt>game feel</dt><dd>How a game feels to play: sound, screen shake, flashes and speed that make every action feel strong.</dd></div></dl></section>
+<section class="slide list"><h2>Today's build</h2><ol><li>Two last settings</li><li>Add sound</li><li>Track kills and levels</li><li>The level-up screen</li><li>Polish: a final detail</li></ol></section>
+<section class="slide step"><p class="kicker">Build it 1/5 · <span class="badge type">Type it</span></p><h2>Two last settings</h2><p>How many glitches you need to pop per level, and a switch for sound (1 is on, 0 is off).</p><pre class="code" data-lang="js"><code>  killsPerLevel: 8,    // Glitches needed to level up | Glitches para subir de nivel [3-20]</code></pre><p class="more">…more in the handout</p></section>
+<section class="slide step"><p class="kicker">Build it 2/5 · <span class="badge type">Type it</span></p><h2>Add sound</h2><p>The sounds are made from scratch by the browser, so there are no files to download. Add a small helper function, then call it when something happens. A function is a named recipe you can use again and again.</p><pre class="code" data-lang="js"><code>// Plays a sound if sound is on. / Reproduce un sonido si el sonido está activado.
+function playSound(name) {
+  if (SETTINGS.sound) Kit.Sfx.play(name);
+}</code></pre><p class="more">…more in the handout</p></section>
+<section class="slide result"><h2>▶ Press Run</h2><p class="big">Press Run (turn your volume up a little). Every shot, pop, hit and wave has a sound.</p></section>
+<section class="slide step"><p class="kicker">Build it 3/5 · <span class="badge type">Type it</span></p><h2>Track kills and levels</h2><p>Four new variables: how many glitches you popped this level, which level you are on, how many you need for the next one, and a flag that pauses the game while you choose an upgrade.</p><pre class="code" data-lang="js"><code>    this.kills = 0;
+    this.level = 1;
+    this.killsToLevel = SETTINGS.killsPerLevel;
+    this.choosingUpgrade = false;</code></pre><p class="more">…more in the handout</p></section>
+<section class="slide step"><p class="kicker">Build it 4/5 · <span class="badge paste">Paste it, then read it</span></p><h2>The level-up screen</h2><p>Every time you pop enough glitches, the game pauses and shows three upgrade cards. This is the longest piece of code in the course, so paste it in. Then read it slowly: it makes a list of upgrades (each one a label plus a function that changes stats), shuffles it, and draws the first three as cards you can tap or choose with the 1, 2, 3 keys.</p><pre class="code" data-lang="js"><code>      this.kills += 1;
+      if (this.kills &gt;= this.killsToLevel) this.levelUp();</code></pre><p class="more">…more in the handout</p></section>
+<section class="slide result"><h2>▶ Press Run</h2><p class="big">Press Run and pop 8 glitches. The game pauses and you pick an upgrade. Which one makes you the strongest?</p></section>
+<section class="slide step"><p class="kicker">Build it 5/5 · <span class="badge type">Type it</span></p><h2>Polish: a final detail</h2><p>There is no new code to type in this step. Small details make a game feel finished, and your game already has many. The level-up screen plays a fanfare. Check that your game has: screen shake when hit, a flash when a glitch is hit, a fading hint at the start, a banner for each wave, and sound everywhere. Playtest it for a full minute and notice what feels good.</p></section>
+<section class="slide list"><h2>Try it</h2><ul><li>In SETTINGS, set killsPerLevel to 3, then to 20. Press Run each time. How does the game change? Which number gives you a level-up at a good moment?</li><li>Set sound to 0 and play for 30 seconds. Then set it back to 1. What did you miss? (You can also drag the sound slider in the Tweak tab.)</li><li>Try fireDelay at 150, then at 900. Now try the other numbers together: a fast blaster with a high killsPerLevel, or a slow blaster with a low one.</li><li>Change heroHealth and glitchSpeed to make the game easier for a younger sibling or friend. Can they get to Level 3?</li></ul></section>
+<section class="slide list"><h2>Make it yours</h2><ul><li>Make it shake. Find this.cameras.main.shake(140, 0.006) in onGlitchHitsHero. The first number is how long (in milliseconds), the second is how strong. Try 300 and 0.02, then 60 and 0.002. Too much shake makes players dizzy: find the best number.</li><li>Swap the sounds. Find the playSound('pop') line and try a different name: 'shoot', 'hurt', 'levelup', 'wave' or 'gameover'. Does a deeper sound make explosions feel bigger?</li><li>Make explosions bigger. In onBulletHitsGlitch, find this.pop.explode(10, glitch.x, glitch.y) and change the 10 to 30. More sparks means more &quot;boom&quot;.</li><li>Change the hit flash. A glitch flashes white when it is hit: find setTintFill(0xffffff) and the 60 in delayedCall(60, ...). Try a longer flash (150) or a different color.</li><li>Rename the upgrades. Rewrite fire, damage, speed and heal (and levelUp) in the TEXT block, in English and Spanish. Make the cards sound like power-ups from your own game.</li></ul></section>
+<section class="slide list"><h2>Stretch challenge</h2><ul><li>Add a fifth upgrade. (Hint: in levelUp(), find the upgrades list. Copy one line, give it a new label (plain text in quotes is fine) and change what apply does. For extra hearts, think about this.stats.maxHealth and this.stats.health.)</li><li>Make levels take longer and longer, or stay the same. (Hint: find where levelUp() sets this.killsToLevel. The 1.25 makes each level need about a quarter more kills. What would 1 do? What about 2?)</li><li>Add a little shake when a glitch pops, so kills feel crunchy. (Hint: inside the if (glitch.hp &lt;= 0) block in onBulletHitsGlitch, call this.cameras.main.shake(...) with a small time and a very small strength.)</li></ul></section>
+<section class="slide list"><h2>Read the level-up code</h2><ul><li>This is the longest block in the course. Do not read it all at once. Split it into five small jobs: (1) pause the game, (2) draw a dark screen and a title, (3) make the upgrades list, (4) shuffle it and take three, (5) draw the cards and listen for taps and keys.</li><li>Find the upgrades list. Each line has a label (the words on the card) and apply (a small function that changes this.stats). Which line gives you more health? Which one makes you faster?</li><li>Find Phaser.Utils.Array.Shuffle(upgrades).slice(0, 3). Shuffle mixes the list, and slice(0, 3) keeps just the first three. That is why you see different cards each time.</li><li>Find choices.forEach. It runs once for each card. Notice x = W / 2 + (i - 1) * 230: each card sits 230 pixels from the last one. Change 230 and see what happens.</li><li>Find pick. It runs the upgrade, destroys the cards and un-pauses everything. The line let chosen = false is a boolean that stops a double tap from picking two upgrades.</li></ul></section>
+<section class="slide list"><h2>Playtest like a game designer</h2><ul><li>Swap seats with a partner and watch them play for one minute without saying anything. When do they smile? When do they look confused?</li><li>Ask: &quot;Did you ever want to quit? Was it too hard or too boring?&quot; Then change one number to fix it.</li><li>Ask: &quot;Which upgrade did you pick most? Is one too strong?&quot; A good game makes every choice tempting.</li><li>Play once with sound off and once with sound on. Notice how much of the &quot;fun&quot; was sound.</li></ul></section>
+<section class="slide tip"><h2>Debugging tip</h2><p class="big">No sound? Check that sound is 1 in SETTINGS and that your device volume is up. Some browsers keep sound off until you tap or click the game once. Frozen at level-up and nothing happens when you choose? You probably missed part of the pasted levelUp() block: check it ends with a closing } and that all of it is inside the class. If you are stuck, press &quot;Catch up&quot; to load this week's finished code. Your own code is kept safe, and there is an undo button.</p></section>
+<section class="slide list"><h2>Share and reflect</h2><ul><li>One thing I learned today:</li><li>One thing I am proud of:</li><li>One thing I want to change next time:</li></ul></section></div>
+<div class="bar">
+  <a href="../../en/week-5.html">Student handout</a>
+  <a href="../es/semana-5.html" hreflang="es">Español</a>
+  <span class="spacer"></span>
+  <button type="button" id="prev" aria-label="Previous">◀</button>
+  <span id="count"></span>
+  <button type="button" id="next" aria-label="Next">▶</button>
+  <button type="button" id="full">Full screen</button>
+</div>
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var i = 0;
+  var m = /#(\d+)/.exec(location.hash); if (m) i = Math.min(slides.length - 1, Math.max(0, parseInt(m[1], 10) - 1));
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (s, k) { s.hidden = k !== i; });
+    document.getElementById('count').textContent = (i + 1) + ' / ' + slides.length;
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  document.getElementById('prev').onclick = function () { show(i - 1); };
+  document.getElementById('next').onclick = function () { show(i + 1); };
+  document.getElementById('full').onclick = function () {
+    var d = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (d.requestFullscreen) d.requestFullscreen();
+  };
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); show(i + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(i - 1); }
+    else if (e.key === 'Home') show(0); else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'f' || e.key === 'F') document.getElementById('full').click();
+  });
+  var x0 = null;
+  document.getElementById('stage').addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; });
+  document.getElementById('stage').addEventListener('touchend', function (e) {
+    if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1));
+  });
+  show(i);
+})();
+</script>
+</body></html>

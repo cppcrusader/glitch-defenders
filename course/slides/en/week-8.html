@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 8: Make it yours · Slides</title>
+<link rel="stylesheet" href="../../slides.css">
+</head>
+<body class="deck">
+<div id="stage"><section class="slide title"><p class="kicker">Bonus · Week 8</p><h1>Make it yours</h1><p class="tagline">A title screen, a saved high score, a new upgrade and a game with your own stamp on it.</p></section>
+<section class="slide story"><h2>The mission</h2><p class="big">Your game works. Now make it unmistakably yours. Today it gets a title screen, a high score that is still there tomorrow, and a brand new upgrade you invent. Then we look back at what you built, because you started with an empty screen and now you have a real game. Skipped week 7? No problem. Pick &quot;Week 8 start&quot; in the week picker and you will have the boss already in place.</p></section>
+<section class="slide list"><h2>By the end of today you can…</h2><ul><li>Add a second scene to a game: a title screen.</li><li>Save the best score with Kit.Storage so it is still there next time.</li><li>Add a new upgrade by adding one line to a list.</li><li>Look back at what you built and choose what to learn next.</li></ul></section>
+<section class="slide words"><h2>Words to know</h2><dl><div><dt>scene</dt><dd>One screen of a game, like a title screen or the main game. A game can have many scenes and switch between them.</dd></div><div><dt>storage</dt><dd>A place where the browser keeps values after you close the page. It is saved on this device only.</dd></div><div><dt>key</dt><dd>The name a saved value goes under, like 'highScore'. You must spell it exactly the same to get the value back.</dd></div><div><dt>array (list)</dt><dd>Many things in one row, written in square brackets. The upgrades are a list, so adding one more thing is one new line.</dd></div><div><dt>remix</dt><dd>Taking something that exists and changing it to make it your own.</dd></div></dl></section>
+<section class="slide list"><h2>Today's build</h2><ol><li>New words</li><li>A title screen</li><li>Remember the best score</li><li>Invent a new upgrade</li></ol></section>
+<section class="slide step"><p class="kicker">Build it 1/4 · <span class="badge type">Type it</span></p><h2>New words</h2><p>Add the words for the title screen, the best score, and a new upgrade. Add the English ones under boss, then the Spanish ones under the Spanish boss line.</p><pre class="code" data-lang="js"><code>    title: 'GLITCH DEFENDERS', best: 'Best', start: 'Tap or press SPACE to start',
+    life: 'Extra heart',</code></pre><p class="more">…more in the handout</p></section>
+<section class="slide step"><p class="kicker">Build it 2/4 · <span class="badge paste">Paste it, then read it</span></p><h2>A title screen</h2><p>A game can have more than one scene. This second scene is the title screen: it shows your hero and a glitch face to face, the best score saved on this device, and starts the game when you tap or press SPACE. Kit.Storage.get remembers values between plays, even after you close the page.</p><pre class="code" data-lang="js"><code>// ===== THE TITLE SCREEN / LA PANTALLA DE TÍTULO =====
+class TitleScene extends Phaser.Scene {
+  constructor() {
+    super('Title');
+  }
+
+  create() {
+    const W = this.scale.width;
+    const H = this.scale.height;
+
+    makeArt(this);
+    this.add.image(W / 2, H / 2, 'floor');
+    this.add.image(W / 2 - 110, H / 2 + 20, 'hero').setScale(2);
+    this.add.image(W / 2 + 110, H / 2 + 20, 'glitch').setScale(2);
+…</code></pre><p class="more">…more in the handout</p></section>
+<section class="slide result"><h2>▶ Press Run</h2><p class="big">Press Run. The title screen appears first. Tap to play.</p></section>
+<section class="slide step"><p class="kicker">Build it 3/4 · <span class="badge type">Type it</span></p><h2>Remember the best score</h2><p>When the game ends, compare the score with the saved best. If the new score is higher, save it with Kit.Storage.set. Then show both on the game-over screen. Math.max picks the bigger of two numbers.</p><pre class="code" data-lang="js"><code>    // Remember the best score. / Recuerda el mejor puntaje.
+    const best = Kit.Storage.get('highScore', 0);
+    if (this.score &gt; best) Kit.Storage.set('highScore', this.score);</code></pre><p class="more">…more in the handout</p></section>
+<section class="slide result"><h2>▶ Press Run</h2><p class="big">Play a game, lose, and go back to the title screen by reloading with Run. Your best score is there. Beat it!</p></section>
+<section class="slide step"><p class="kicker">Build it 4/4 · <span class="badge type">Type it</span></p><h2>Invent a new upgrade</h2><p>The upgrade list is just a list of cards. Add one more: Extra heart, which raises your maximum health and heals one. Notice you only added one line. That is the power of building things as lists.</p><pre class="code" data-lang="js"><code>      { label: words.life, apply: () =&gt; { this.stats.maxHealth += 1; this.stats.health += 1; } },</code></pre></section>
+<section class="slide list"><h2>Try it</h2><ul><li>Change heroColor in the Tweak tab. The title screen, the hero and the title words all change color. (The title text uses heroColor too.)</li><li>Set heroHealth to 1, play until you lose, then set it back. This is the fastest way to test that your best score is saved.</li><li>Change bgColor and glitchColor to build a world with its own mood: a spooky night, a candy land, a deep sea. Look at the title screen to see the result first.</li><li>Try glitchSpeed, spawnDelay and bossEvery together to build the difficulty you want. Ask a friend to play it and say if it feels easy, fair or too hard.</li></ul></section>
+<section class="slide list"><h2>Make it yours</h2><ul><li>Draw a new hero in HERO_ART. It shows up in the game and on the title screen. Try a wizard, a cat or a rocket. (a is the main color, k is dark, w is white, and . is empty.)</li><li>Remix the glitches. Redraw GLITCH_ART and change glitchColor. Make them faster or tougher with glitchSpeed and glitchHealth. The boss uses GLITCH_ART too, unless you made your own boss art last week.</li><li>Rewrite the words in TEXT: your game's name in title, the GLITCHED! message in gameOver, the hint. Remember to change both English and Spanish.</li><li>Invent a second upgrade card. Add a line to the upgrades list in levelUp, like { label: words.myCard, apply: () =&gt; { this.stats.damage += 2; } }. Add myCard to TEXT in both languages. The stats you can change are speed, fireDelay (lower is faster), damage, health and maxHealth. Only 3 random cards show at each level-up, so you may need a few levels to see yours.</li></ul></section>
+<section class="slide list"><h2>Stretch challenge</h2><ul><li>Save the best wave you reached, not just the best score. Hint: in endGame, use Kit.Storage.get('bestWave', 0) and Kit.Storage.set('bestWave', this.wave), then show it on the title screen with another this.add.text and a new word in TEXT.</li><li>Add a third scene, a &quot;How to play&quot; screen. Hint: copy the shape of TitleScene, give it a new name in super('HowTo'), put it above the line that starts the game, and add it to the scene: list. The first scene in the list runs first. Use this.scene.start('HowTo') where the title now starts 'Main'.</li><li>Make the hero on the title screen bob up and down. Hint: store the image in a variable (const heroImage = this.add.image(...)) and use this.tweens.add with yoyo: true and repeat: -1, like the blinking start text.</li></ul></section>
+<section class="slide list"><h2>Look back at what you built</h2><ul><li>In week 1 you had an empty screen. Now your game has a hero, glitches, auto-aim, waves, upgrades, sound, a boss and a title screen. You wrote that.</li><li>Talk with a partner: What is one line of code you understand now that confused you in week 1?</li><li>Which bug took you the longest to find? How did you finally find it? Finding bugs is a real skill and you practiced it.</li><li>What would you add next if you had one more week?</li></ul></section>
+<section class="slide list"><h2>Keep learning</h2><ul><li>The Phaser website (phaser.io) has an Examples page full of small games and tricks. Most ideas work the same way here, though a few names may be a little different.</li><li>Your browser has built-in developer tools. Press F12 (on a Chromebook, Ctrl+Shift+J) and open the Console to see messages and errors from any web page.</li><li>Press Save file to get your game as one web page. Open it with a text editor (Notepad, TextEdit or any free code editor) and you can edit it without the playground. Open it in a browser to play.</li><li>Remix a friend's game from a share link. Then explain to them what you changed.</li></ul></section>
+<section class="slide list"><h2>Where is my best score saved?</h2><ul><li>Your best score is saved in the browser, on this device only. It does not go to the internet and it does not follow you to another computer.</li><li>If someone clears the browser data (cookies and site data), or a shared device is wiped, your best score is erased. That is normal, not a bug.</li><li>A share link or saved file carries your game code, but not your best score. Whoever opens it starts at zero.</li></ul></section>
+<section class="slide tip"><h2>Debugging tip</h2><p class="big">No title screen when you press Run? The scene: list near the bottom must start with TitleScene, and the TitleScene class must be above the line that starts the game. Best score always zero? The key must be spelled exactly the same in get and set: 'highScore' with a capital S. A typo makes a new empty box, so the value is never found. Also, the best score only saves when the game ends.</p></section>
+<section class="slide list"><h2>Share and reflect</h2><ul><li>One thing I learned today:</li><li>One thing I am proud of:</li><li>One thing I want to change next time:</li></ul></section></div>
+<div class="bar">
+  <a href="../../en/week-8.html">Student handout</a>
+  <a href="../es/semana-8.html" hreflang="es">Español</a>
+  <span class="spacer"></span>
+  <button type="button" id="prev" aria-label="Previous">◀</button>
+  <span id="count"></span>
+  <button type="button" id="next" aria-label="Next">▶</button>
+  <button type="button" id="full">Full screen</button>
+</div>
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var i = 0;
+  var m = /#(\d+)/.exec(location.hash); if (m) i = Math.min(slides.length - 1, Math.max(0, parseInt(m[1], 10) - 1));
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (s, k) { s.hidden = k !== i; });
+    document.getElementById('count').textContent = (i + 1) + ' / ' + slides.length;
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  document.getElementById('prev').onclick = function () { show(i - 1); };
+  document.getElementById('next').onclick = function () { show(i + 1); };
+  document.getElementById('full').onclick = function () {
+    var d = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (d.requestFullscreen) d.requestFullscreen();
+  };
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); show(i + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(i - 1); }
+    else if (e.key === 'Home') show(0); else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'f' || e.key === 'F') document.getElementById('full').click();
+  });
+  var x0 = null;
+  document.getElementById('stage').addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; });
+  document.getElementById('stage').addEventListener('touchend', function (e) {
+    if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1));
+  });
+  show(i);
+})();
+</script>
+</body></html>

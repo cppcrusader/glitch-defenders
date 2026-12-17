@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semana 2: ¡Dispara! · Glitch Defenders</title>
+<link rel="stylesheet" href="../course.css">
+</head>
+<body class="handout">
+<header class="top">
+  <a class="brand" href="../index.html?lang=es">Glitch Defenders</a>
+  <nav>
+    <a href="../index.html?lang=es">Todas las semanas</a>
+    <a href="../slides/es/semana-2.html">Diapositivas</a>
+    <a href="../en/week-2.html" hreflang="en">English</a>
+    <button type="button" onclick="window.print()">Imprimir</button>
+  </nav>
+</header>
+<main>
+  <p class="kicker">Semana 2 · 60 min</p>
+  <h1>¡Dispara!</h1>
+  <p class="tagline">Dale a tu héroe un blaster que apunta solo.</p>
+  <p class="actions"><a class="btn" href="../../play/index.html?week=2&lang=es">▶ Abrir el taller al comienzo de esta semana</a></p>
+
+  <section class="box story"><h2>La misión</h2><p>La semana pasada tu robot aprendió a correr. Ahora necesita defenderse. Hoy construyes un blaster que encuentra al glitch más cercano, apunta solo y dispara. Al terminar la hora estarás haciendo explotar glitches en píxeles, y cada número que decide qué tan difícil es será tuyo para cambiarlo.</p></section>
+  <section class="box"><h2>Al terminar hoy puedes…</h2><ul><li>Explicar la diferencia entre SETTINGS (valores iniciales) y this.stats (valores que cambian mientras juegas).</li><li>Usar un grupo y un bucle for para hacer muchas copias de lo mismo.</li><li>Describir cómo el blaster elige un objetivo y le dispara.</li><li>Afinar el blaster con fireDelay, bulletSpeed, bulletDamage y glitchHealth.</li></ul></section>
+  <section class="box"><h2>Palabras para conocer</h2><dl class="words"><div class="word"><dt>grupo <span class="en">(group)</span></dt><dd>Un contenedor que guarda muchas copias del mismo tipo de cosa, como todas las balas.</dd></div><div class="word"><dt>bucle for <span class="en">(for loop)</span></dt><dd>Código que se repite un número de veces, como hacer 5 flexiones.</dd></div><div class="word"><dt>método <span class="en">(method)</span></dt><dd>Un bloque de código con nombre que puedes llamar cuando lo necesites, como fireAt().</dd></div><div class="word"><dt>puntos de vida (hp) <span class="en">(hit points (hp))</span></dt><dd>Cuántos golpes aguanta algo antes de ser derrotado.</dd></div><div class="word"><dt>overlap (superposición) <span class="en">(overlap)</span></dt><dd>Cuando dos cosas se tocan. Phaser puede ejecutar tu código en ese momento.</dd></div></dl></section>
+
+  <section class="build"><h2>Constrúyelo</h2>
+  <p class="hint"><span class="badge type">Escríbelo</span> Escribe este tú mismo. Escribir enseña a tus dedos y a tu cerebro.<br><span class="badge paste">Pégalo y luego léelo</span> Este es largo. Pégalo y luego léelo despacio para encontrar las partes que ya conoces.</p><ol class="steps"><li class="step type">
+  <div class="step-head"><span class="badge type">Escríbelo</span><h3>Nuevos ajustes para el blaster</h3></div>
+  <p>Los ajustes son números que puedes afinar sin tocar la lógica del juego. Agrega cuatro nuevos debajo de heroSpeed. Mira la pestaña Ajustes: ¡aparecen cuatro controles nuevos!</p>
+  <p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>heroSpeed: 200,</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>  fireDelay: 450,      // Time between shots, lower is faster | Tiempo entre disparos, menos es más rápido [120-1000]
+  bulletSpeed: 420,    // Bullet speed | Velocidad de la bala [200-800]
+  bulletDamage: 1,     // Bullet damage | Daño de la bala [1-5]
+  glitchHealth: 2,     // Glitch health | Vida de los glitches [1-6]</code></pre></div>
+  
+</li>
+<li class="step type">
+  <div class="step-head"><span class="badge type">Escríbelo</span><h3>Agrega estadísticas del blaster</h3></div>
+  <p>SETTINGS son los valores iniciales. stats son los valores en vivo que pueden cambiar durante el juego (en la semana 5, las mejoras los cambiarán). Copia los valores iniciales en stats.</p>
+  <p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>speed: SETTINGS.heroSpeed,</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>      fireDelay: SETTINGS.fireDelay,
+      damage: SETTINGS.bulletDamage,</code></pre></div>
+  
+</li>
+<li class="step type">
+  <div class="step-head"><span class="badge type">Escríbelo</span><h3>Crea grupos</h3></div>
+  <p>Un grupo guarda muchas copias del mismo tipo de cosa. Necesitamos un grupo para los glitches y otro para las balas. nextShot es un temporizador: la hora en que el blaster puede disparar otra vez.</p>
+  <p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>this.controls = Kit.Controls.create(this);</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>    // Groups hold lots of the same thing. / Los grupos guardan muchas cosas iguales.
+    this.glitches = this.physics.add.group();
+    this.bullets = this.physics.add.group();
+    this.nextShot = 0;</code></pre></div>
+  
+</li>
+<li class="step type">
+  <div class="step-head"><span class="badge type">Escríbelo</span><h3>Coloca maniquíes de práctica</h3></div>
+  <p>Un bucle for repite código. Este se ejecuta 5 veces y crea 5 glitches en lugares al azar. Cada glitch recibe hp (puntos de vida): cuántos golpes aguanta.</p>
+  <p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>this.nextShot = 0;</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>    // Training dummies to shoot at. / Maniquíes para practicar.
+    for (let i = 0; i &lt; 5; i++) {
+      const x = Phaser.Math.Between(60, W - 60);
+      const y = Phaser.Math.Between(60, H - 60);
+      const glitch = this.glitches.create(x, y, 'glitch');
+      glitch.body.setSize(28, 28);
+      glitch.setDepth(4);
+      glitch.hp = SETTINGS.glitchHealth;
+    }</code></pre></div>
+  <div class="result"><strong>Presiona Ejecutar.</strong> Presiona Ejecutar. Cinco glitches te esperan. Presiona Ejecutar otra vez: caen en lugares nuevos cada vez.</div>
+</li>
+<li class="step type">
+  <div class="step-head"><span class="badge type">Escríbelo</span><h3>Encuentra el glitch más cercano</h3></div>
+  <p>Para apuntar, el blaster necesita un objetivo. Este método mira cada glitch, mide qué tan lejos está del héroe y recuerda el más cercano. bestDistance empieza en 380, así que se ignoran los glitches más lejanos.</p>
+  <p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>// New methods go below this line.</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>  // Find the closest glitch to the hero. / Encuentra el glitch más cercano al héroe.
+  findNearestGlitch() {
+    let best = null;
+    let bestDistance = 380; // Only shoot things that are close enough.
+    this.glitches.getChildren().forEach((glitch) =&gt; {
+      const d = Phaser.Math.Distance.Between(this.hero.x, this.hero.y, glitch.x, glitch.y);
+      if (d &lt; bestDistance) {
+        bestDistance = d;
+        best = glitch;
+      }
+    });
+    return best;
+  }</code></pre></div>
+  
+</li>
+<li class="step type">
+  <div class="step-head"><span class="badge type">Escríbelo</span><h3>Dispara una bala</h3></div>
+  <p>Primero calculamos el ángulo desde el héroe hasta el objetivo. Luego creamos una bala y le damos una velocidad que apunta en ese ángulo. La misma idea que mover al héroe, pero con dirección apuntada.</p>
+  <p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>// New methods go below this line.</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>  // Shoot a bullet toward a target. / Dispara una bala hacia un objetivo.
+  fireAt(target) {
+    const angle = Phaser.Math.Angle.Between(this.hero.x, this.hero.y, target.x, target.y);
+    const bullet = this.bullets.create(this.hero.x, this.hero.y, 'bullet');
+    bullet.setDepth(3);
+    bullet.setRotation(angle);
+    bullet.body.setSize(12, 12);
+    this.physics.velocityFromRotation(angle, SETTINGS.bulletSpeed, bullet.body.velocity);
+  }</code></pre></div>
+  
+</li>
+<li class="step type">
+  <div class="step-head"><span class="badge type">Escríbelo</span><h3>Dispara automáticamente</h3></div>
+  <p>update() ahora necesita el reloj del juego, así que cambiamos update() por update(time). En cada cuadro preguntamos: ¿es hora de disparar? Si hay un objetivo, dispara y fija la hora del siguiente disparo. El segundo bloque borra las balas que salieron de la pantalla para que el juego siga rápido.</p>
+  <p class="where">Busca esto:</p><pre class="anchor"><code>  update() {</code></pre><p class="where">Reemplázalo con:</p><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>  update(time) {</code></pre></div><p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>this.hero.setVelocity(move.x * this.stats.speed, move.y * this.stats.speed);</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>    // Auto-fire at the nearest glitch. / Disparo automático al más cercano.
+    if (time &gt;= this.nextShot) {
+      const target = this.findNearestGlitch();
+      if (target) {
+        this.fireAt(target);
+        this.nextShot = time + this.stats.fireDelay;
+      }
+    }
+
+    // Clean up bullets that flew off screen. / Quitar balas fuera de pantalla.
+    this.bullets.getChildren().forEach((bullet) =&gt; {
+      if (bullet.x &lt; -20 || bullet.x &gt; this.scale.width + 20 ||
+          bullet.y &lt; -20 || bullet.y &gt; this.scale.height + 20) {
+        bullet.destroy();
+      }
+    });</code></pre></div>
+  <div class="result"><strong>Presiona Ejecutar.</strong> Presiona Ejecutar. ¡Las balas vuelan solas hacia el glitch más cercano! Pero lo atraviesan. Lo arreglamos a continuación.</div>
+</li>
+<li class="step type">
+  <div class="step-head"><span class="badge type">Escríbelo</span><h3>Haz que las balas hagan daño</h3></div>
+  <p>Un overlap le dice a Phaser: cuando una bala toque un glitch, llama a mi método. El método quita la bala, resta puntos de vida, hace brillar el glitch en blanco y, cuando hp llega a 0, el glitch explota.</p>
+  <p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>      glitch.hp = SETTINGS.glitchHealth;
+    }</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>    // What happens when things touch. / Qué pasa cuando las cosas se tocan.
+    this.physics.add.overlap(this.bullets, this.glitches, this.onBulletHitsGlitch, null, this);
+
+    // Pop effect. / Efecto de explosión.
+    this.pop = this.add.particles(0, 0, 'spark', {
+      speed: { min: 50, max: 190 },
+      lifespan: 450,
+      scale: { start: 1.4, end: 0 },
+      tint: color(SETTINGS.glitchColor),
+      emitting: false,
+    });
+    this.pop.setDepth(6);</code></pre></div><p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>// New methods go below this line.</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>  // A bullet hit a glitch. / Una bala golpeó a un glitch.
+  onBulletHitsGlitch(bullet, glitch) {
+    if (!bullet.active || !glitch.active) return;
+    bullet.destroy();
+    glitch.hp -= this.stats.damage;
+    glitch.setTintFill(0xffffff);
+    this.time.delayedCall(60, () =&gt; glitch.active &amp;&amp; glitch.clearTint());
+
+    if (glitch.hp &lt;= 0) {
+      this.pop.explode(10, glitch.x, glitch.y);
+      glitch.destroy();
+    }
+  }</code></pre></div>
+  <div class="result"><strong>Presiona Ejecutar.</strong> Presiona Ejecutar. Los glitches destellan cuando los golpean y EXPLOTAN en píxeles cuando se quedan sin hp.</div>
+</li></ol>
+  </section>
+
+  <section class="box"><h2>Pruébalo</h2><ul><li>En SETTINGS, cambia fireDelay a 150 y luego a 1000. Presiona Ejecutar cada vez. Menos es un blaster más rápido. ¿Cuál parece una ametralladora?</li><li>Abre la pestaña Ajustes y mueve bulletSpeed. Luego sube glitchHealth a 6 y bulletDamage a 3. ¿Cuántos golpes hacen falta ahora?</li><li>Cambia bulletColor a un color que te encante. Fíjate en que las chispas usan glitchColor, así que cambia también ese.</li><li>Busca una combinación de fireDelay, bulletDamage y glitchHealth en la que un glitch necesite exactamente 3 disparos para explotar. Haz la cuenta antes de presionar Ejecutar.</li></ul></section>
+  <section class="box"><h2>Hazlo tuyo</h2><ul><li>Rediseña tu bala. Busca BULLET_ART. ¡Solo mide 3 por 3 píxeles, así que cada píxel cuenta! Las balas giran hacia donde vuelan, así que una forma que apunte a la derecha, como una flecha, se ve genial.</li><li>Ponle a tu héroe un sombrero, una capa o un visor genial cambiando letras en HERO_ART. Recuerda: a es el color principal, k es oscuro, w es blanco y . es vacío.</li><li>Haz glitches que den miedo o risa en GLITCH_ART. Luego elige un bulletColor que se destaque sobre tu bgColor.</li><li>Afina el blaster para que se sienta como quieres: un cañón lento y pesado o un rayito rápido. Ponle nombre y cuéntale a un compañero cómo funciona.</li></ul></section>
+  <section class="box"><h2>Reto extra</h2><ul><li>Dale a cada glitch una cantidad distinta de vida, para que unos sean duros y otros débiles. (Pista: en el bucle for, glitch.hp = SETTINGS.glitchHealth siempre da el mismo número. Phaser.Math.Between(1, SETTINGS.glitchHealth) elige uno al azar.)</li><li>Haz que el blaster dispare una ráfaga doble. (Pista: dentro del bloque if (target) de update(), podrías pedir a this.time.delayedCall(120, ...) que llame a this.fireAt(target) un momento después. Revisa target.active primero, porque el objetivo puede explotar antes del segundo disparo.)</li><li>Haz que el blaster vea más lejos o más cerca. (Pista: mira bestDistance en findNearestGlitch(). Prueba 150 y 700. ¿Qué pasa si te alejas de los glitches?)</li></ul></section>
+  
+  <section class="box tip"><h2>Consejo para depurar</h2><p>¿El juego corre pero nada dispara? Lee primero la barra de errores. Si dice &quot;findNearestGlitch is not a function&quot; o &quot;fireAt is not a function&quot;, el método quedó en el lugar equivocado: debe ir debajo de la línea que dice &quot;Los métodos nuevos van debajo de esta línea&quot;, dentro de la clase. Revisa también que cambiaste update() por update(time). Si no hay error y aun así no hay balas, acércate: el blaster solo dispara a glitches que estén cerca.</p></section>
+  <section class="box catchup"><h2>¿Atascado o faltaste una semana?</h2>
+    <p>En el taller, el selector de semana de arriba cambia al código inicial de cualquier semana, y <strong>Ponerme al día</strong> carga el código terminado de esta semana. Tu propio código siempre se guarda y puedes recuperarlo.</p>
+    <p><a class="btn alt" href="../../play/index.html?week=3&lang=es">Ver el código terminado de esta semana</a></p></section>
+  <section class="box reflect"><h2>Antes de irte</h2><ul class="lines"><li>Una cosa que aprendí hoy:</li><li>Una cosa de la que estoy orgulloso/a:</li><li>Una cosa que quiero cambiar la próxima vez:</li></ul></section>
+</main>
+<script>
+document.querySelectorAll('.code-wrap button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var t = b.parentNode.querySelector('code').textContent;
+    var done = function () { var o = b.textContent; b.textContent = "¡Copiado!"; setTimeout(function () { b.textContent = o; }, 1200); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, done); else done();
+  });
+});
+</script>
+</body></html>

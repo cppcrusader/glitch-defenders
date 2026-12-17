@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel Art Editor · Glitch Defenders</title>
+<style>
+  :root { --bg:#130d26; --panel:#1d1438; --line:#34285e; --text:#f1edff; --muted:#a99fd1; --accent:#4de3ff; --accent-ink:#06222a; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:8px 12px; background:var(--panel); border-bottom:1px solid var(--line); }
+  .brand { color:var(--accent); font-weight:800; text-decoration:none; }
+  .spacer { flex:1; }
+  a { color:var(--accent); }
+  button, select, input[type=text], input[type=number], textarea {
+    font:inherit; color:var(--text); background:#2a1f50; border:1px solid var(--line); border-radius:8px; padding:8px 12px; min-height:40px;
+  }
+  button, select { cursor:pointer; }
+  button:hover { background:#352868; }
+  button.primary { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:700; }
+  button[aria-pressed=true] { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:700; }
+  button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  main { display:grid; grid-template-columns:minmax(280px,560px) minmax(280px,1fr); gap:16px; padding:16px; max-width:1200px; margin:0 auto; }
+  @media (max-width:760px) { main { grid-template-columns:1fr; } }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:12px; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  h2 { font-size:14px; margin:0 0 8px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+  p.hint { color:var(--muted); margin:4px 0 0; font-size:13px; }
+  .row { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:8px; }
+  .row:last-child { margin-bottom:0; }
+  label { display:inline-flex; align-items:center; gap:6px; }
+  #canvas { width:100%; aspect-ratio:1/1; max-height:70vh; display:block; background:#0d0820; border-radius:8px; touch-action:none; image-rendering:pixelated; cursor:crosshair; }
+  .swatches { display:grid; grid-template-columns:repeat(auto-fill,minmax(64px,1fr)); gap:6px; }
+  .sw { position:relative; border:2px solid var(--line); border-radius:8px; padding:4px; background:#2a1f50; display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; }
+  .sw[aria-pressed=true] { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent); }
+  .sw .chip { width:100%; height:28px; border-radius:4px; border:1px solid rgba(255,255,255,.25); }
+  .sw .ch { font:700 13px ui-monospace,Consolas,monospace; }
+  .sw input[type=color] { position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer; display:none; }
+  .sw[aria-pressed=true] input[type=color] { display:block; opacity:0; }
+  .previews { display:flex; gap:16px; align-items:flex-end; flex-wrap:wrap; }
+  .previews .stage { background:#1b1033; padding:12px; border-radius:8px; border:1px solid var(--line); }
+  .previews canvas { display:block; image-rendering:pixelated; }
+  textarea { width:100%; font:13px/1.4 ui-monospace,Consolas,monospace; min-height:140px; white-space:pre; resize:vertical; }
+  .toast { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); background:var(--accent); color:var(--accent-ink); padding:10px 16px; border-radius:10px; font-weight:700; opacity:0; pointer-events:none; transition:opacity .2s; }
+  .toast.show { opacity:1; }
+  .small { width:70px; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="../index.html">Glitch Defenders</a>
+  <a href="index.html" id="back">← Playground</a>
+  <span class="spacer"></span>
+  <select id="lang" aria-label="Language / Idioma"><option value="en">English</option><option value="es">Español</option></select>
+</header>
+
+<main>
+  <div>
+    <section>
+      <h1 data-i18n="title">Pixel art editor</h1>
+      <p class="hint" data-i18n="intro">Draw a picture, then copy the code into your game.</p>
+    </section>
+
+    <section>
+      <div class="row" role="toolbar">
+        <button id="t-pencil" data-tool="pencil" aria-pressed="true" data-i18n="pencil">Draw</button>
+        <button id="t-erase" data-tool="erase" aria-pressed="false" data-i18n="erase">Erase</button>
+        <button id="t-fill" data-tool="fill" aria-pressed="false" data-i18n="fill">Fill</button>
+        <button id="t-pick" data-tool="pick" aria-pressed="false" data-i18n="pick">Pick color</button>
+        <label><input type="checkbox" id="mirror" checked> <span data-i18n="mirror">Mirror</span></label>
+      </div>
+      <canvas id="canvas" width="640" height="640" aria-label="Pixel canvas"></canvas>
+      <div class="row" style="margin-top:8px">
+        <button id="undo" data-i18n="undo">Undo</button>
+        <button id="redo" data-i18n="redo">Redo</button>
+        <button id="flip" data-i18n="flip">Flip ↔</button>
+        <button id="up" aria-label="Shift up">↑</button>
+        <button id="down" aria-label="Shift down">↓</button>
+        <button id="left" aria-label="Shift left">←</button>
+        <button id="right" aria-label="Shift right">→</button>
+        <button id="clear" data-i18n="clear">Clear</button>
+      </div>
+      <p class="hint" data-i18n="mirrorHint">Mirror draws both sides at once. Great for robots and bugs!</p>
+    </section>
+  </div>
+
+  <div>
+    <section>
+      <h2 data-i18n="colors">Colors</h2>
+      <div class="swatches" id="swatches"></div>
+      <div class="row" style="margin-top:8px">
+        <button id="addcolor" data-i18n="addColor">+ New color</button>
+      </div>
+      <p class="hint" data-i18n="colorHint">Click a color to draw with it. Click it again to change it. Letter "a" is the main color: in your game it follows the color in SETTINGS.</p>
+    </section>
+
+    <section>
+      <h2 data-i18n="size">Size and start</h2>
+      <div class="row">
+        <label><span data-i18n="width">Width</span> <input type="number" id="w" class="small" min="2" max="32" value="10"></label>
+        <label><span data-i18n="height">Height</span> <input type="number" id="h" class="small" min="2" max="32" value="10"></label>
+        <label><span data-i18n="startFrom">Start from</span>
+          <select id="template">
+            <option value="">—</option>
+            <option value="hero">Hero</option>
+            <option value="glitch">Glitch</option>
+            <option value="bullet">Bullet</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-i18n="preview">Preview (like in the game)</h2>
+      <div class="previews">
+        <div class="stage"><canvas id="prev4" aria-label="Preview"></canvas></div>
+        <div class="stage"><canvas id="prev1" aria-label="Preview small"></canvas></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-i18n="codeTitle">Your code</h2>
+      <div class="row">
+        <label><span data-i18n="name">Name</span> <input type="text" id="name" value="HERO_ART" size="14" autocapitalize="characters" spellcheck="false"></label>
+      </div>
+      <textarea id="out" readonly spellcheck="false" aria-label="Code"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button id="copy" class="primary" data-i18n="copy">Copy code</button>
+        <button id="download" data-i18n="download">Download .js</button>
+      </div>
+      <p class="hint" data-i18n="copyHint">Paste it into your game. Replace the old art with the same name, or add it near the other art. Then add the Kit.pixelTexture line inside makeArt().</p>
+    </section>
+
+    <section>
+      <h2 data-i18n="importTitle">Edit art you already have</h2>
+      <textarea id="in" spellcheck="false" style="min-height:90px" placeholder="const HERO_ART = [&#10;  '....ww....',&#10;  ...&#10;];"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button id="load" data-i18n="load">Load into editor</button>
+        <select id="which" hidden aria-label="Which art"></select>
+      </div>
+      <p class="hint" data-i18n="importHint">Paste your whole game code (or just one art block) and press Load. If it has several pictures, pick one.</p>
+    </section>
+  </div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+  var I18N = {
+    en: { title:'Pixel art editor', intro:'Draw a picture, then copy the code into your game.', pencil:'Draw', erase:'Erase', fill:'Fill', pick:'Pick color',
+      mirror:'Mirror', undo:'Undo', redo:'Redo', flip:'Flip ↔', clear:'Clear', mirrorHint:'Mirror draws both sides at once. Great for robots and bugs!',
+      colors:'Colors', addColor:'+ New color', colorHint:'Click a color to draw with it. Click it again to change it. Letter "a" is the main color: in your game it follows the color in SETTINGS.',
+      size:'Size and start', width:'Width', height:'Height', startFrom:'Start from', preview:'Preview (like in the game)',
+      codeTitle:'Your code', name:'Name', copy:'Copy code', download:'Download .js', copied:'Copied!', copyFail:'Select the code and copy it by hand.',
+      copyHint:'Paste it into your game. Replace the old art with the same name, or add it near the other art. Then add the Kit.pixelTexture line inside makeArt().',
+      importTitle:'Edit art you already have', load:'Load into editor', importHint:'Paste your whole game code (or just one art block) and press Load. If it has several pictures, pick one.',
+      loaded:'Loaded!', nothing:'No pixel art found. Look for something like const HERO_ART = [ ... ];', back:'← Playground', confirmClear:'Clear the whole picture?',
+      confirmSize:'Changing the size will crop or extend the picture. Continue?', noMoreLetters:'No more color letters left.', pixelsNote:'colors:' },
+    es: { title:'Editor de arte de píxeles', intro:'Dibuja una imagen y copia el código a tu juego.', pencil:'Dibujar', erase:'Borrar', fill:'Rellenar', pick:'Tomar color',
+      mirror:'Espejo', undo:'Deshacer', redo:'Rehacer', flip:'Voltear ↔', clear:'Limpiar', mirrorHint:'El espejo dibuja los dos lados a la vez. ¡Perfecto para robots y bichos!',
+      colors:'Colores', addColor:'+ Color nuevo', colorHint:'Haz clic en un color para dibujar con él. Haz clic otra vez para cambiarlo. La letra "a" es el color principal: en tu juego sigue el color de SETTINGS.',
+      size:'Tamaño y punto de partida', width:'Ancho', height:'Alto', startFrom:'Empezar con', preview:'Vista previa (como en el juego)',
+      codeTitle:'Tu código', name:'Nombre', copy:'Copiar código', download:'Descargar .js', copied:'¡Copiado!', copyFail:'Selecciona el código y cópialo a mano.',
+      copyHint:'Pégalo en tu juego. Reemplaza el arte viejo con el mismo nombre, o agrégalo junto al otro arte. Luego agrega la línea Kit.pixelTexture dentro de makeArt().',
+      importTitle:'Edita arte que ya tienes', load:'Cargar en el editor', importHint:'Pega todo el código de tu juego (o solo un bloque de arte) y presiona Cargar. Si hay varias imágenes, elige una.',
+      loaded:'¡Cargado!', nothing:'No encontré arte de píxeles. Busca algo como const HERO_ART = [ ... ];', back:'← Taller', confirmClear:'¿Limpiar toda la imagen?',
+      confirmSize:'Cambiar el tamaño recorta o extiende la imagen. ¿Continuar?', noMoreLetters:'No quedan más letras de color.', pixelsNote:'colores:' }
+  };
+  var KEY = 'gd-art-v1', LANG_KEY = 'gd-lang';
+  function store(k, v) {
+    try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; }
+  }
+  function $(id) { return document.getElementById(id); }
+
+  var lm = /[?&]lang=(en|es)/.exec(location.search);
+  if (lm) store(LANG_KEY, lm[1]);
+  var lang = store(LANG_KEY) || ((navigator.language || 'en').slice(0, 2).toLowerCase() === 'es' ? 'es' : 'en');
+  if (!I18N[lang]) lang = 'en';
+  function tr(k) { return (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k; }
+  function applyLang() {
+    document.documentElement.lang = lang; $('lang').value = lang;
+    var els = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < els.length; i++) els[i].textContent = tr(els[i].getAttribute('data-i18n'));
+    $('back').textContent = tr('back');
+  }
+
+  var TEMPLATES = {
+    hero: ['....ww....','....kk....','..aaaaaa..','.aaaaaaaa.','.awwaawwa.','.awkaawka.','.aaaaaaaa.','..aakkaa..','.aa.aa.aa.','.kk....kk.'],
+    glitch: ['k........k','.k......k.','..kkkkkk..','.kaaaaaak.','kaawaawaak','kaakaakaak','.kaaaaaak.','k.kkkkkk.k','k.k....k.k','..k....k..'],
+    bullet: ['.a.','aaa','.a.']
+  };
+  var DEFAULT_PALETTE = [
+    ['a', '#4de3ff'], ['k', '#10131f'], ['w', '#ffffff'], ['r', '#ff4d6d'], ['o', '#ff9f43'], ['y', '#fff176'],
+    ['g', '#5be37d'], ['b', '#3d7bff'], ['p', '#b26bff'], ['n', '#8a5a3c'], ['s', '#9aa5b8'], ['t', '#1fb5a8']
+  ];
+
+  var state = { w: 10, h: 10, cells: [], palette: {}, order: [], cur: 'a', tool: 'pencil', mirror: true, name: 'HERO_ART' };
+  var undoStack = [], redoStack = [];
+
+  function blank(w, h) { var c = []; for (var y = 0; y < h; y++) { var r = []; for (var x = 0; x < w; x++) r.push('.'); c.push(r); } return c; }
+  function resetPalette() {
+    state.palette = {}; state.order = [];
+    DEFAULT_PALETTE.forEach(function (p) { state.palette[p[0]] = p[1]; state.order.push(p[0]); });
+  }
+  function loadRows(rows) {
+    var w = 0; rows.forEach(function (r) { if (r.length > w) w = r.length; });
+    state.w = Math.max(2, Math.min(32, w)); state.h = Math.max(2, Math.min(32, rows.length));
+    state.cells = blank(state.w, state.h);
+    for (var y = 0; y < state.h; y++) for (var x = 0; x < state.w; x++) {
+      var ch = rows[y].charAt(x);
+      if (ch && ch !== ' ' && ch !== '.') {
+        state.cells[y][x] = ch;
+        if (!state.palette[ch]) { state.palette[ch] = '#c0c0c0'; state.order.push(ch); }
+      }
+    }
+    $('w').value = state.w; $('h').value = state.h;
+  }
+
+  function snapshot() { return JSON.stringify(state.cells); }
+  function pushUndo() { undoStack.push(snapshot()); if (undoStack.length > 100) undoStack.shift(); redoStack = []; }
+  function restore(s) { state.cells = JSON.parse(s); state.h = state.cells.length; state.w = state.cells[0].length; $('w').value = state.w; $('h').value = state.h; }
+
+  var canvas = $('canvas'), ctx = canvas.getContext('2d');
+  function cellSize() { return canvas.width / Math.max(state.w, state.h); }
+  function drawMain() {
+    var cs = cellSize(), W = state.w * cs, H = state.h * cs;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (var y = 0; y < state.h; y++) for (var x = 0; x < state.w; x++) {
+      var ch = state.cells[y][x];
+      if (ch === '.') { ctx.fillStyle = ((x + y) % 2) ? '#1a1236' : '#150e2d'; }
+      else ctx.fillStyle = state.palette[ch] || '#c0c0c0';
+      ctx.fillRect(x * cs, y * cs, cs, cs);
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 1; ctx.beginPath();
+    for (var gx = 0; gx <= state.w; gx++) { ctx.moveTo(Math.round(gx * cs) + .5, 0); ctx.lineTo(Math.round(gx * cs) + .5, H); }
+    for (var gy = 0; gy <= state.h; gy++) { ctx.moveTo(0, Math.round(gy * cs) + .5); ctx.lineTo(W, Math.round(gy * cs) + .5); }
+    ctx.stroke();
+    if (state.mirror) {
+      ctx.strokeStyle = 'rgba(77,227,255,.6)'; ctx.setLineDash([6, 6]); ctx.beginPath();
+      ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke(); ctx.setLineDash([]);
+    }
+  }
+  function drawPreview(c, scale) {
+    c.width = state.w * scale; c.height = state.h * scale;
+    var g = c.getContext('2d');
+    for (var y = 0; y < state.h; y++) for (var x = 0; x < state.w; x++) {
+      var ch = state.cells[y][x]; if (ch === '.') continue;
+      g.fillStyle = state.palette[ch] || '#c0c0c0'; g.fillRect(x * scale, y * scale, scale, scale);
+    }
+  }
+  function usedLetters() {
+    var used = {}; state.cells.forEach(function (r) { r.forEach(function (ch) { if (ch !== '.') used[ch] = true; }); });
+    return state.order.filter(function (ch) { return used[ch]; });
+  }
+  function cleanName() {
+    var n = $('name').value.toUpperCase().replace(/[^A-Z0-9_]/g, '_').replace(/^(\d)/, '_$1');
+    return n || 'MY_ART';
+  }
+  function buildCode() {
+    var name = cleanName(), key = name.replace(/_?ART$/, '').toLowerCase() || 'art';
+    var lines = ['const ' + name + ' = ['];
+    state.cells.forEach(function (r) { lines.push("  '" + r.join('') + "',"); });
+    lines.push('];', '');
+    var pal = usedLetters().map(function (ch) { return ch + ": '" + state.palette[ch] + "'"; }).join(', ');
+    lines.push('// ' + (lang === 'es' ? 'Dentro de makeArt(), agrega:' : 'Inside makeArt(), add:'));
+    lines.push("Kit.pixelTexture(scene, '" + key + "', " + name + ",");
+    lines.push('  { ' + pal + ' }, 4);');
+    return lines.join('\n');
+  }
+  var lastSig = '';
+  function renderAll() {
+    drawMain(); drawPreview($('prev4'), 4); drawPreview($('prev1'), 1);
+    $('out').value = buildCode();
+    var sig = JSON.stringify([state.order, state.palette, state.cur, state.tool]);
+    if (sig !== lastSig) { lastSig = sig; renderSwatches(); }
+    store(KEY, JSON.stringify({ w: state.w, h: state.h, cells: state.cells, palette: state.palette, order: state.order, name: $('name').value, mirror: state.mirror }));
+  }
+  function renderSwatches() {
+    var box = $('swatches'); box.textContent = '';
+    state.order.forEach(function (ch) {
+      var b = document.createElement('div'); b.className = 'sw'; b.setAttribute('role', 'button'); b.tabIndex = 0;
+      b.setAttribute('aria-pressed', String(state.tool !== 'erase' && state.cur === ch));
+      b.setAttribute('aria-label', ch + ' ' + state.palette[ch]);
+      var chip = document.createElement('div'); chip.className = 'chip'; chip.style.background = state.palette[ch];
+      var lab = document.createElement('div'); lab.className = 'ch'; lab.textContent = ch;
+      var inp = document.createElement('input'); inp.type = 'color'; inp.value = state.palette[ch]; inp.setAttribute('aria-label', 'Change ' + ch);
+      inp.addEventListener('input', function () { state.palette[ch] = inp.value; renderAll(); });
+      b.appendChild(chip); b.appendChild(lab); b.appendChild(inp);
+      function choose() { state.cur = ch; if (state.tool === 'erase' || state.tool === 'pick') setTool('pencil'); else renderSwatches(); }
+      b.addEventListener('click', function (e) { if (e.target === inp) return; choose(); });
+      b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(); } });
+      box.appendChild(b);
+    });
+  }
+
+  function setTool(t) {
+    state.tool = t;
+    ['pencil', 'erase', 'fill', 'pick'].forEach(function (n) {
+      var id = 't-' + (n === 'erase' ? 'erase' : n);
+      $(id).setAttribute('aria-pressed', String(n === t));
+    });
+    renderSwatches();
+  }
+
+  function toCell(e) {
+    var r = canvas.getBoundingClientRect(), cs = r.width / Math.max(state.w, state.h);
+    var x = Math.floor((e.clientX - r.left) / cs), y = Math.floor((e.clientY - r.top) / cs);
+    if (x < 0 || y < 0 || x >= state.w || y >= state.h) return null;
+    return { x: x, y: y };
+  }
+  function setCell(x, y, ch) {
+    state.cells[y][x] = ch;
+    if (state.mirror) state.cells[y][state.w - 1 - x] = ch;
+  }
+  function floodFill(x, y, ch) {
+    var target = state.cells[y][x]; if (target === ch) return;
+    var stack = [[x, y]];
+    while (stack.length) {
+      var p = stack.pop(), px = p[0], py = p[1];
+      if (px < 0 || py < 0 || px >= state.w || py >= state.h || state.cells[py][px] !== target) continue;
+      state.cells[py][px] = ch;
+      stack.push([px + 1, py], [px - 1, py], [px, py + 1], [px, py - 1]);
+    }
+  }
+  var drawing = false;
+  function apply(c) {
+    if (!c) return;
+    if (state.tool === 'pencil') setCell(c.x, c.y, state.cur);
+    else if (state.tool === 'erase') setCell(c.x, c.y, '.');
+    renderAll();
+  }
+  canvas.addEventListener('pointerdown', function (e) {
+    e.preventDefault(); var c = toCell(e); if (!c) return;
+    if (state.tool === 'pick') {
+      var ch = state.cells[c.y][c.x]; if (ch !== '.') state.cur = ch; setTool('pencil'); return;
+    }
+    pushUndo();
+    if (state.tool === 'fill') {
+      floodFill(c.x, c.y, state.cur);
+      if (state.mirror) { var mx = state.w - 1 - c.x; if (state.cells[c.y][mx] !== state.cur) floodFill(mx, c.y, state.cur); }
+      renderAll(); return;
+    }
+    drawing = true; canvas.setPointerCapture(e.pointerId); apply(c);
+  });
+  canvas.addEventListener('pointermove', function (e) { if (drawing) apply(toCell(e)); });
+  function stop() { drawing = false; }
+  canvas.addEventListener('pointerup', stop); canvas.addEventListener('pointercancel', stop);
+
+  function change(fn) { pushUndo(); fn(); renderAll(); }
+  $('undo').addEventListener('click', function () { if (!undoStack.length) return; redoStack.push(snapshot()); restore(undoStack.pop()); renderAll(); });
+  $('redo').addEventListener('click', function () { if (!redoStack.length) return; undoStack.push(snapshot()); restore(redoStack.pop()); renderAll(); });
+  $('clear').addEventListener('click', function () { if (confirm(tr('confirmClear'))) change(function () { state.cells = blank(state.w, state.h); }); });
+  $('flip').addEventListener('click', function () { change(function () { state.cells.forEach(function (r) { r.reverse(); }); }); });
+  function shift(dx, dy) {
+    change(function () {
+      var n = blank(state.w, state.h);
+      for (var y = 0; y < state.h; y++) for (var x = 0; x < state.w; x++) {
+        var nx = x + dx, ny = y + dy;
+        if (nx >= 0 && ny >= 0 && nx < state.w && ny < state.h) n[ny][nx] = state.cells[y][x];
+      }
+      state.cells = n;
+    });
+  }
+  $('up').addEventListener('click', function () { shift(0, -1); });
+  $('down').addEventListener('click', function () { shift(0, 1); });
+  $('left').addEventListener('click', function () { shift(-1, 0); });
+  $('right').addEventListener('click', function () { shift(1, 0); });
+  ['pencil', 'erase', 'fill', 'pick'].forEach(function (t) { $('t-' + t).addEventListener('click', function () { setTool(t); }); });
+  $('mirror').addEventListener('change', function () { state.mirror = $('mirror').checked; renderAll(); });
+  $('name').addEventListener('input', renderAll);
+
+  function resize() {
+    var w = Math.max(2, Math.min(32, parseInt($('w').value, 10) || state.w));
+    var h = Math.max(2, Math.min(32, parseInt($('h').value, 10) || state.h));
+    if (w === state.w && h === state.h) return;
+    pushUndo();
+    var n = blank(w, h);
+    for (var y = 0; y < Math.min(h, state.h); y++) for (var x = 0; x < Math.min(w, state.w); x++) n[y][x] = state.cells[y][x];
+    state.cells = n; state.w = w; state.h = h; $('w').value = w; $('h').value = h; renderAll();
+  }
+  $('w').addEventListener('change', resize); $('h').addEventListener('change', resize);
+
+  $('template').addEventListener('change', function () {
+    var t = $('template').value; if (!t) return;
+    pushUndo(); loadRows(TEMPLATES[t]); $('name').value = t.toUpperCase() + '_ART'; $('template').value = ''; renderAll();
+  });
+  $('addcolor').addEventListener('click', function () {
+    var letters = 'abcdefghijklmnopqrstuvwxyz'.split('').filter(function (c) { return c !== 'x' && !state.palette[c]; });
+    if (!letters.length) { toast(tr('noMoreLetters')); return; }
+    var ch = letters[0]; state.palette[ch] = '#' + ('000000' + Math.floor(Math.random() * 0xffffff).toString(16)).slice(-6);
+    state.order.push(ch); state.cur = ch; setTool('pencil'); renderAll();
+  });
+
+  var found = [];
+  function parseArt(text) {
+    var res = [], re = /(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*\[([\s\S]*?)\]\s*;?/g, m;
+    while ((m = re.exec(text))) {
+      var rows = [], sre = /'([^'\n]*)'|"([^"\n]*)"/g, s;
+      while ((s = sre.exec(m[2]))) rows.push(s[1] !== undefined ? s[1] : s[2]);
+      if (!rows.length || rows.length > 32) continue;
+      var ok = rows.every(function (r) { return r.length > 0 && r.length <= 32 && /^[.A-Za-z ]+$/.test(r); });
+      // Skip word lists: real art has rows of equal length containing a '.' or repeated letters.
+      if (ok && rows.every(function (r) { return r.length === rows[0].length; }) && (/_?ART$/i.test(m[1]) || rows.some(function (r) { return r.indexOf('.') >= 0; })))
+        res.push({ name: m[1], rows: rows });
+    }
+    return res;
+  }
+  $('load').addEventListener('click', function () {
+    found = parseArt($('in').value);
+    if (!found.length) { toast(tr('nothing')); $('which').hidden = true; return; }
+    var sel = $('which'); sel.textContent = '';
+    found.forEach(function (f, i) { var o = document.createElement('option'); o.value = i; o.textContent = f.name; sel.appendChild(o); });
+    sel.hidden = found.length < 2;
+    useFound(0); toast(tr('loaded'));
+  });
+  $('which').addEventListener('change', function () { useFound(parseInt($('which').value, 10)); });
+  function useFound(i) { pushUndo(); loadRows(found[i].rows); $('name').value = found[i].name; renderAll(); }
+
+  function copyText(text) {
+    function fallback() {
+      var ta = $('out'); ta.focus(); ta.select();
+      try { return document.execCommand('copy'); } catch (e) { return false; }
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return fallback(); });
+    }
+    return Promise.resolve(fallback());
+  }
+  $('copy').addEventListener('click', function () { copyText($('out').value).then(function (ok) { toast(ok ? tr('copied') : tr('copyFail')); }); });
+  $('download').addEventListener('click', function () {
+    var blob = new Blob([$('out').value + '\n'], { type: 'text/javascript' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = cleanName().toLowerCase() + '.js';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+  var tt; function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(function () { t.classList.remove('show'); }, 1800); }
+
+  $('lang').addEventListener('change', function () { lang = $('lang').value; store(LANG_KEY, lang); applyLang(); renderAll(); });
+  document.addEventListener('keydown', function (e) {
+    if (/INPUT|TEXTAREA|SELECT/.test((e.target.tagName || ''))) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); $(e.shiftKey ? 'redo' : 'undo').click(); }
+  });
+
+  // Start: restore the last session, or the hero template.
+  resetPalette();
+  var saved = null; try { saved = JSON.parse(store(KEY) || 'null'); } catch (e) {}
+  if (saved && saved.cells && saved.cells.length && saved.palette && saved.order) {
+    state.cells = saved.cells; state.h = state.cells.length; state.w = state.cells[0].length;
+    state.palette = saved.palette; state.order = saved.order; state.mirror = saved.mirror !== false;
+    $('name').value = saved.name || 'HERO_ART'; $('w').value = state.w; $('h').value = state.h; $('mirror').checked = state.mirror;
+  } else {
+    loadRows(TEMPLATES.hero);
+  }
+  applyLang(); renderAll();
+})();
+</script>
+</body>
+</html>

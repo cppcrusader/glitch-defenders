@@ -1,0 +1,25 @@
+:root { --bg:#130d26; --text:#f1edff; --muted:#a99fd1; --accent:#4de3ff; --ink:#06222a; --pink:#ff4d9d; --gold:#ffcc33; --code:#0e0820; --line:#34285e; }
+* { box-sizing: border-box; }
+html, body { height:100%; margin:0; }
+body.deck { background:var(--bg); color:var(--text); font:clamp(18px, 2.6vw, 34px)/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow:hidden; }
+#stage { position:fixed; inset:0 0 56px 0; }
+.slide { position:absolute; inset:0; padding: 4vh 7vw; display:flex; flex-direction:column; justify-content:center; overflow:auto; }
+.slide[hidden] { display:none; }
+.slide h1 { font-size:2.6em; line-height:1.05; margin:.1em 0; color:var(--accent); }
+.slide h2 { font-size:1.6em; margin:0 0 .5em; color:var(--accent); }
+.slide .tagline { font-size:1.1em; color:#dcd5ff; }
+.slide p.big { font-size:1.15em; max-width:30em; }
+.slide ul, .slide ol { margin:0; padding-left:1.2em; } .slide li { margin:.35em 0; }
+.kicker { color:var(--muted); text-transform:uppercase; letter-spacing:.08em; font-size:.6em; margin:0 0 .6em; }
+.title { align-items:flex-start; } .story { border-left:.2em solid var(--pink); } .tip { border-left:.2em solid var(--gold); }
+.result { border-left:.2em solid #1d7a56; }
+.slide dl { display:grid; gap:.5em; margin:0; } .slide dt { font-weight:800; color:var(--gold); display:inline; } .slide dd { display:inline; margin:0 0 0 .5em; } .slide dl > div { display:block; }
+.en { color:var(--muted); font-weight:400; }
+pre { margin:.6em 0 0; font:.62em/1.45 ui-monospace,"Cascadia Code",Consolas,Menlo,monospace; background:var(--code); border:1px solid var(--line); border-radius:12px; padding:.7em 1em; overflow:auto; }
+.badge { font-size:.8em; font-weight:800; padding:.05em .7em; border-radius:99px; background:#103b46; color:var(--accent); }
+.badge.paste { background:#4a2a14; color:var(--gold); }
+.more { font-size:.6em; color:var(--muted); margin:.3em 0 0; }
+.bar { position:fixed; left:0; right:0; bottom:0; height:56px; display:flex; align-items:center; gap:14px; padding:0 18px; background:#1d1438; border-top:1px solid var(--line); font:16px system-ui,sans-serif; }
+.bar a { color:var(--accent); } .spacer { flex:1; }
+.bar button { font:inherit; color:var(--text); background:#2a1f50; border:1px solid var(--line); border-radius:8px; padding:6px 14px; min-height:40px; cursor:pointer; }
+button:focus-visible, a:focus-visible { outline:3px solid #fff; outline-offset:2px; }

@@ -7,6 +7,7 @@
  *   Kit.Controls.create(scene)  -> keyboard + touch/mouse joystick in one
  *   Kit.pixelTexture(...)       -> turn rows of text into pixel art
  *   Kit.Sfx.play(name)          -> tiny synthesized sound effects
+ *   Kit.Storage.get/set(key)    -> remember values (like a high score)
  *
  * Los estudiantes no necesitan editar este archivo.
  *
@@ -161,6 +162,33 @@
             break;
         }
       } catch (e) { /* sound is optional */ }
+    }
+  };
+
+  /* ---------------------------------------------------------------
+   * Storage: remember a value between plays (a high score, say).
+   * Inside the playground the page keeps the values safe for the game;
+   * a saved game file or a hosted copy uses the browser's own storage.
+   * Almacenamiento: recuerda un valor entre partidas (como un récord).
+   * ------------------------------------------------------------- */
+  var memory = (window.__GD_STORE && typeof window.__GD_STORE === 'object') ? window.__GD_STORE : null;
+  Kit.Storage = {
+    get: function (key, fallback) {
+      try {
+        if (memory) return Object.prototype.hasOwnProperty.call(memory, key) ? memory[key] : fallback;
+        var raw = window.localStorage.getItem('gd-game-' + key);
+        return raw === null ? fallback : JSON.parse(raw);
+      } catch (e) { return fallback; }
+    },
+    set: function (key, value) {
+      try {
+        if (memory) {
+          memory[key] = value;
+          window.parent.postMessage({ type: 'gd-store', key: key, value: value }, '*');
+        } else {
+          window.localStorage.setItem('gd-game-' + key, JSON.stringify(value));
+        }
+      } catch (e) { /* saving is optional */ }
     }
   };
 

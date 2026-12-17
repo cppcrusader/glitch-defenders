@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semana 1: Hola, Phaser · Glitch Defenders</title>
+<link rel="stylesheet" href="../course.css">
+</head>
+<body class="handout">
+<header class="top">
+  <a class="brand" href="../index.html?lang=es">Glitch Defenders</a>
+  <nav>
+    <a href="../index.html?lang=es">Todas las semanas</a>
+    <a href="../slides/es/semana-1.html">Diapositivas</a>
+    <a href="../en/week-1.html" hreflang="en">English</a>
+    <button type="button" onclick="window.print()">Imprimir</button>
+  </nav>
+</header>
+<main>
+  <p class="kicker">Semana 1 · 60 min</p>
+  <h1>Hola, Phaser</h1>
+  <p class="tagline">Pon un héroe en la pantalla y haz que se mueva.</p>
+  <p class="actions"><a class="btn" href="../../play/index.html?week=1&lang=es">▶ Abrir el taller al comienzo de esta semana</a></p>
+
+  <section class="box story"><h2>La misión</h2><p>Los glitches están invadiendo tu base y el único que puede detenerlos es un robot diminuto… que todavía no puede moverse. Hoy le das vida. Al terminar la hora, un personaje que tú controlas estará corriendo por un juego que tú mismo escribes.</p></section>
+  <section class="box"><h2>Al terminar hoy puedes…</h2><ul><li>Moverte por el taller: Código, Ajustes, Ejecutar.</li><li>Explicar qué hacen create() y update().</li><li>Añadir un sprite a un juego y moverlo con el teclado, el ratón o el toque.</li><li>Cambiar números, colores y arte de píxeles y ver el resultado al instante.</li></ul></section>
+  <section class="box"><h2>Palabras para conocer</h2><dl class="words"><div class="word"><dt>sprite</dt><dd>Una imagen del juego que puede moverse, como tu héroe.</dd></div><div class="word"><dt>create()</dt><dd>Un bloque de código que se ejecuta una vez, cuando empieza el juego.</dd></div><div class="word"><dt>update()</dt><dd>Un bloque de código que se ejecuta una y otra vez, unas 60 veces por segundo.</dd></div><div class="word"><dt>variable</dt><dd>Un nombre que guarda un valor para usarlo después, como move.</dd></div><div class="word"><dt>velocidad <span class="en">(velocity)</span></dt><dd>Qué tan rápido y en qué dirección se mueve algo.</dd></div></dl></section>
+
+  <section class="build"><h2>Constrúyelo</h2>
+  <p class="hint"><span class="badge type">Escríbelo</span> Escribe este tú mismo. Escribir enseña a tus dedos y a tu cerebro.<br><span class="badge paste">Pégalo y luego léelo</span> Este es largo. Pégalo y luego léelo despacio para encontrar las partes que ya conoces.</p><ol class="steps"><li class="step type">
+  <div class="step-head"><span class="badge type">Escríbelo</span><h3>Añade al héroe</h3></div>
+  <p>create() se ejecuta una vez cuando empieza el juego, así que aquí preparamos las cosas. Usamos un sprite con física para que el héroe pueda moverse después. La imagen llamada 'hero' ya está hecha con el arte de píxeles de arriba.</p>
+  <p class="where">Busca esto:</p><pre class="anchor"><code>    // TODO week 1: add the hero / agrega al héroe</code></pre><p class="where">Reemplázalo con:</p><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>    // The hero. / El héroe.
+    this.hero = this.physics.add.sprite(W / 2, H / 2, 'hero');</code></pre></div>
+  <div class="result"><strong>Presiona Ejecutar.</strong> Presiona Ejecutar. Tu héroe aparece en el centro de la pantalla. Todavía no puede moverse.</div>
+</li>
+<li class="step type">
+  <div class="step-head"><span class="badge type">Escríbelo</span><h3>Mantén al héroe en pantalla</h3></div>
+  <p>Sin una pared, un héroe veloz podría salirse de la pantalla. Estas dos líneas añaden paredes invisibles en los bordes y le dicen al juego que dibuje al héroe encima del piso.</p>
+  <p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>this.hero = this.physics.add.sprite(W / 2, H / 2, 'hero');</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>    this.hero.setCollideWorldBounds(true);
+    this.hero.setDepth(5);</code></pre></div>
+  
+</li>
+<li class="step type">
+  <div class="step-head"><span class="badge type">Escríbelo</span><h3>Conecta los controles</h3></div>
+  <p>stats guarda las cosas del héroe que pueden cambiar mientras juegas, empezando por la velocidad. controls escucha el teclado, el ratón y las pantallas táctiles, todo a la vez.</p>
+  <p class="where">Agrega esto en las líneas debajo de:</p><pre class="anchor"><code>this.hero.setDepth(5);</code></pre><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>    // Things that can change while you play. / Cosas que cambian mientras juegas.
+    this.stats = {
+      speed: SETTINGS.heroSpeed,
+    };
+
+    // Keyboard, mouse and touch, all in one. / Teclado, ratón y táctil, todo en uno.
+    this.controls = Kit.Controls.create(this);</code></pre></div>
+  
+</li>
+<li class="step type">
+  <div class="step-head"><span class="badge type">Escríbelo</span><h3>Mueve al héroe</h3></div>
+  <p>update() se ejecuta unas 60 veces por segundo. Cada vez, preguntamos a los controles hacia dónde empuja el jugador (move) y ponemos la velocidad del héroe de acuerdo con eso. Eso es todo el movimiento: una nueva velocidad, 60 veces por segundo.</p>
+  <p class="where">Busca esto:</p><pre class="anchor"><code>    // TODO week 1: move the hero / mueve al héroe</code></pre><p class="where">Reemplázalo con:</p><div class="code-wrap"><button type="button">Copiar</button><pre class="code" data-lang="js"><code>    // Read the controls, then move the hero. / Lee los controles y mueve al héroe.
+    const move = this.controls.move();
+    this.hero.setVelocity(move.x * this.stats.speed, move.y * this.stats.speed);</code></pre></div>
+  <div class="result"><strong>Presiona Ejecutar.</strong> Presiona Ejecutar y usa las flechas, WASD, o arrastra con el dedo o el ratón. ¡Tu héroe se mueve!</div>
+</li></ol>
+  </section>
+
+  <section class="box"><h2>Pruébalo</h2><ul><li>En SETTINGS, cambia heroSpeed a 80 y luego a 400. Presiona Ejecutar cada vez. ¿Cuál se siente mejor?</li><li>Abre la pestaña Ajustes y mueve el control de heroSpeed. Mira la pestaña Código: el número también cambió allí.</li><li>Cambia heroColor a un color que te guste con el selector de color de la pestaña Ajustes.</li></ul></section>
+  <section class="box"><h2>Hazlo tuyo</h2><ul><li>Rediseña a tu héroe. Busca HERO_ART y cambia letras. a es el color principal, k es oscuro, w es blanco y . es vacío. ¡Hazlo un mago, un gato, un cohete! ¿Te cuesta? Presiona el botón Arte en el taller para abrir el Editor de arte de píxeles: dibuja con el ratón o con el dedo y luego copia el código.</li><li>Rediseña el glitch de la misma manera en GLITCH_ART. Lo combatirás la próxima semana.</li><li>Elige un color de fondo y un color de glitch que hagan que el juego parezca un mundo en el que quieras jugar.</li></ul></section>
+  <section class="box"><h2>Reto extra</h2><ul><li>Dale al héroe una segunda velocidad: que sea más rápido mientras el jugador mantiene presionada la tecla Shift. (Pista: this.input.keyboard.addKey('SHIFT').isDown)</li><li>Haz que el héroe empiece en una esquina en lugar del centro cambiando los números en sprite(...).</li></ul></section>
+  
+  <section class="box tip"><h2>Consejo para depurar</h2><p>¿No pasa nada al presionar Ejecutar? Mira debajo del juego si hay un mensaje rojo. Te dice el número de línea. Haz clic en el mensaje para saltar directo a esa línea. La mayoría de los errores de esta semana son una comilla, un paréntesis o un punto y coma que falta.</p></section>
+  <section class="box catchup"><h2>¿Atascado o faltaste una semana?</h2>
+    <p>En el taller, el selector de semana de arriba cambia al código inicial de cualquier semana, y <strong>Ponerme al día</strong> carga el código terminado de esta semana. Tu propio código siempre se guarda y puedes recuperarlo.</p>
+    <p><a class="btn alt" href="../../play/index.html?week=2&lang=es">Ver el código terminado de esta semana</a></p></section>
+  <section class="box reflect"><h2>Antes de irte</h2><ul class="lines"><li>Una cosa que aprendí hoy:</li><li>Una cosa de la que estoy orgulloso/a:</li><li>Una cosa que quiero cambiar la próxima vez:</li></ul></section>
+</main>
+<script>
+document.querySelectorAll('.code-wrap button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var t = b.parentNode.querySelector('code').textContent;
+    var done = function () { var o = b.textContent; b.textContent = "¡Copiado!"; setTimeout(function () { b.textContent = o; }, 1200); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, done); else done();
+  });
+});
+</script>
+</body></html>

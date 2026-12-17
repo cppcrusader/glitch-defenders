@@ -10,16 +10,26 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'dist', 'portable');
 
 // Make sure the generated files are fresh.
-const build = spawnSync(process.execPath, [join(root, 'tools', 'build.mjs')], { stdio: 'inherit' });
-if (build.status !== 0) process.exit(build.status ?? 1);
+for (const script of ['build.mjs', 'build-course.mjs']) {
+  const build = spawnSync(process.execPath, [join(root, 'tools', script)], { stdio: 'inherit' });
+  if (build.status !== 0) process.exit(build.status ?? 1);
+}
 
 rmSync(join(root, 'dist'), { recursive: true, force: true });
 mkdirSync(join(out, 'play'), { recursive: true });
+mkdirSync(join(out, 'course'), { recursive: true });
 mkdirSync(join(out, 'vendor'), { recursive: true });
 
 cpSync(join(root, 'index.html'), join(out, 'index.html'));
-for (const f of ['index.html', 'playground.js', 'playground.css', 'starter.generated.js', 'runtime.generated.js']) {
+for (const f of ['index.html', 'art.html', 'playground.js', 'playground.css', 'starter.generated.js', 'runtime.generated.js', 'checkpoints.generated.js']) {
   cpSync(join(root, 'play', f), join(out, 'play', f));
+}
+// The course pages (handouts, slides, facilitator guide) are plain HTML + CSS.
+for (const f of ['index.html', 'course.css', 'slides.css']) {
+  cpSync(join(root, 'course', f), join(out, 'course', f));
+}
+for (const d of ['en', 'es', 'slides']) {
+  cpSync(join(root, 'course', d), join(out, 'course', d), { recursive: true });
 }
 cpSync(join(root, 'vendor', 'codemirror'), join(out, 'vendor', 'codemirror'), { recursive: true });
 // Phaser itself is embedded in runtime.generated.js; ship its license alongside.

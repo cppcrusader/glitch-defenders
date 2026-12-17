@@ -1,29 +1,21 @@
 /*
  * GLITCH DEFENDERS
- * Glitches are swarming your base! Your blaster fires by itself.
- * Your job: stay alive, steer, and pick upgrades when you level up.
+ * Glitches are swarming your base! Build the game that fights back.
+ * ¡Los glitches están invadiendo tu base! Crea el juego que los detiene.
  *
- * ¡Los glitches están invadiendo tu base! Tu blaster dispara solo.
- * Tu trabajo: sobrevivir, moverte y elegir mejoras al subir de nivel.
- *
- * HOW TO PLAY / CÓMO JUGAR
- *   Move: arrow keys, WASD, or drag with your finger / mouse.
- *   Mover: flechas, WASD, o arrastra con el dedo / ratón.
+ * Move: arrow keys, WASD, or drag with your finger / mouse.
+ * Mover: flechas, WASD, o arrastra con el dedo / ratón.
  */
 
-// =====================================================================
-//  SETTINGS / AJUSTES
-//  Change a number, press Run, and see what happens!
-//  ¡Cambia un número, presiona Ejecutar y mira qué pasa!
-// =====================================================================
+// ===== SETTINGS / AJUSTES: change a number, press Run, see what happens! =====
 const SETTINGS = {
   heroSpeed: 200,      // Hero speed | Velocidad del héroe [100-400]
   heroHealth: 5,       // Hero health | Vida del héroe [1-10]
   fireDelay: 450,      // Time between shots, lower is faster | Tiempo entre disparos, menos es más rápido [120-1000]
   bulletSpeed: 420,    // Bullet speed | Velocidad de la bala [200-800]
   bulletDamage: 1,     // Bullet damage | Daño de la bala [1-5]
-  glitchSpeed: 70,     // Glitch speed | Velocidad de los glitches [20-160]
   glitchHealth: 2,     // Glitch health | Vida de los glitches [1-6]
+  glitchSpeed: 70,     // Glitch speed | Velocidad de los glitches [20-160]
   spawnDelay: 1100,    // Time between glitches | Tiempo entre glitches [300-3000]
   killsPerLevel: 8,    // Glitches needed to level up | Glitches para subir de nivel [3-20]
   sound: 1,            // Sound: 1 on, 0 off | Sonido: 1 sí, 0 no [0-1]
@@ -32,12 +24,9 @@ const SETTINGS = {
   bulletColor: '#fff176', // Bullet color | Color de las balas
   bgColor: '#1b1033',     // Background color | Color del fondo
 };
-// =====================================================================
-//  END OF SETTINGS / FIN DE LOS AJUSTES
-// =====================================================================
+// ===== END OF SETTINGS / FIN DE LOS AJUSTES =====
 
-// Words shown on screen. Add your own language or change the words!
-// Palabras en pantalla. ¡Agrega tu idioma o cambia las palabras!
+// ===== WORDS / PALABRAS: the text the player sees. Change any word! =====
 const TEXT = {
   en: {
     wave: 'Wave', score: 'Score', level: 'Level',
@@ -57,11 +46,7 @@ const TEXT = {
   },
 };
 const words = TEXT[window.LANG] || TEXT.en;
-
-// ---------------------------------------------------------------------
-//  PIXEL ART  -  every letter is one pixel. '.' is empty.
-//  ARTE DE PIXELES  -  cada letra es un pixel. '.' es vacío.
-// ---------------------------------------------------------------------
+// ===== PIXEL ART / ARTE DE PIXELES: every letter is one pixel, '.' is empty =====
 const HERO_ART = [
   '....ww....',
   '....kk....',
@@ -98,6 +83,8 @@ function color(css) {
   return Phaser.Display.Color.HexStringToColor(css).color;
 }
 
+// Provided for you: turns the pixel art into pictures the game can use.
+// Ya incluido: convierte el arte de pixeles en imágenes para el juego.
 function makeArt(scene) {
   Kit.pixelTexture(scene, 'hero', HERO_ART,
     { a: SETTINGS.heroColor, k: '#10131f', w: '#ffffff' }, 4);
@@ -107,7 +94,7 @@ function makeArt(scene) {
     { a: SETTINGS.bulletColor }, 4);
   Kit.pixelTexture(scene, 'spark', ['aa', 'aa'], { a: '#ffffff' }, 3);
 
-  // A faint grid for the floor.
+  // A faint grid for the floor. / Una cuadrícula tenue para el piso.
   const W = scene.scale.width;
   const H = scene.scale.height;
   const g = scene.make.graphics({ x: 0, y: 0, add: false });
@@ -120,13 +107,11 @@ function makeArt(scene) {
   g.destroy();
 }
 
+// Plays a sound if sound is on. / Reproduce un sonido si el sonido está activado.
 function playSound(name) {
   if (SETTINGS.sound) Kit.Sfx.play(name);
 }
-
-// ---------------------------------------------------------------------
-//  THE GAME  /  EL JUEGO
-// ---------------------------------------------------------------------
+// ===== THE GAME / EL JUEGO =====
 class MainScene extends Phaser.Scene {
   constructor() {
     super('Main');
@@ -135,24 +120,6 @@ class MainScene extends Phaser.Scene {
   create() {
     const W = this.scale.width;
     const H = this.scale.height;
-
-    // Things that can change during the game. / Cosas que cambian al jugar.
-    this.stats = {
-      health: SETTINGS.heroHealth,
-      maxHealth: SETTINGS.heroHealth,
-      fireDelay: SETTINGS.fireDelay,
-      damage: SETTINGS.bulletDamage,
-      speed: SETTINGS.heroSpeed,
-    };
-    this.score = 0;
-    this.kills = 0;
-    this.level = 1;
-    this.wave = 1;
-    this.killsToLevel = SETTINGS.killsPerLevel;
-    this.nextShot = 0;
-    this.invulnerableUntil = 0;
-    this.gameIsOver = false;
-    this.choosingUpgrade = false;
 
     makeArt(this);
     this.add.image(W / 2, H / 2, 'floor');
@@ -163,9 +130,45 @@ class MainScene extends Phaser.Scene {
     this.hero.body.setSize(26, 30);
     this.hero.setDepth(5);
 
+    // Things that can change while you play. / Cosas que cambian mientras juegas.
+    this.stats = {
+      speed: SETTINGS.heroSpeed,
+      fireDelay: SETTINGS.fireDelay,
+      damage: SETTINGS.bulletDamage,
+      health: SETTINGS.heroHealth,
+      maxHealth: SETTINGS.heroHealth,
+    };
+
+    // Keyboard, mouse and touch, all in one. / Teclado, ratón y táctil, todo en uno.
+    this.controls = Kit.Controls.create(this);
+
+    // Groups hold lots of the same thing. / Los grupos guardan muchas cosas iguales.
     this.glitches = this.physics.add.group();
     this.bullets = this.physics.add.group();
-    this.controls = Kit.Controls.create(this);
+    this.nextShot = 0;
+    this.invulnerableUntil = 0;
+    this.score = 0;
+    this.wave = 1;
+    this.gameIsOver = false;
+    this.kills = 0;
+    this.level = 1;
+    this.killsToLevel = SETTINGS.killsPerLevel;
+    this.choosingUpgrade = false;
+
+    // Every so often, a new glitch appears. / De vez en cuando aparece un glitch nuevo.
+    this.spawner = this.time.addEvent({
+      delay: SETTINGS.spawnDelay,
+      loop: true,
+      callback: this.spawnGlitch,
+      callbackScope: this,
+    });
+
+    this.waveTimer = this.time.addEvent({
+      delay: 20000,
+      loop: true,
+      callback: this.startNextWave,
+      callbackScope: this,
+    });
 
     // What happens when things touch. / Qué pasa cuando las cosas se tocan.
     this.physics.add.overlap(this.bullets, this.glitches, this.onBulletHitsGlitch, null, this);
@@ -181,20 +184,6 @@ class MainScene extends Phaser.Scene {
     });
     this.pop.setDepth(6);
 
-    // Timers: glitches appear, and waves get harder.
-    this.spawner = this.time.addEvent({
-      delay: SETTINGS.spawnDelay,
-      loop: true,
-      callback: this.spawnGlitch,
-      callbackScope: this,
-    });
-    this.waveTimer = this.time.addEvent({
-      delay: 20000,
-      loop: true,
-      callback: this.startNextWave,
-      callbackScope: this,
-    });
-
     // On-screen text. / Texto en pantalla.
     const style = { fontFamily: 'system-ui, sans-serif', fontSize: '20px', color: '#ffffff' };
     this.healthText = this.add.text(14, 10, '', style).setDepth(20);
@@ -209,8 +198,7 @@ class MainScene extends Phaser.Scene {
 
   update(time) {
     if (this.gameIsOver || this.choosingUpgrade) return;
-
-    // Move the hero. / Mover al héroe.
+    // Read the controls, then move the hero. / Lee los controles y mueve al héroe.
     const move = this.controls.move();
     this.hero.setVelocity(move.x * this.stats.speed, move.y * this.stats.speed);
 
@@ -237,100 +225,9 @@ class MainScene extends Phaser.Scene {
     });
   }
 
-  // ---- Glitches --------------------------------------------------------
-  spawnGlitch() {
-    if (this.gameIsOver || this.choosingUpgrade) return;
-    const W = this.scale.width;
-    const H = this.scale.height;
-    const side = Phaser.Math.Between(0, 3);
-    let x;
-    let y;
-    if (side === 0) { x = Phaser.Math.Between(0, W); y = -24; }
-    else if (side === 1) { x = W + 24; y = Phaser.Math.Between(0, H); }
-    else if (side === 2) { x = Phaser.Math.Between(0, W); y = H + 24; }
-    else { x = -24; y = Phaser.Math.Between(0, H); }
+  // New methods go below this line. / Los métodos nuevos van debajo de esta línea.
 
-    const glitch = this.glitches.create(x, y, 'glitch');
-    glitch.body.setSize(28, 28);
-    glitch.setDepth(4);
-    // Glitches get tougher as waves go by. / Se ponen más duros con cada oleada.
-    glitch.hp = SETTINGS.glitchHealth + Math.floor((this.wave - 1) / 3);
-    glitch.speed = SETTINGS.glitchSpeed * (1 + 0.08 * (this.wave - 1)) * Phaser.Math.FloatBetween(0.85, 1.15);
-  }
-
-  findNearestGlitch() {
-    let best = null;
-    let bestDistance = 380; // Only shoot things that are close enough.
-    this.glitches.getChildren().forEach((glitch) => {
-      const d = Phaser.Math.Distance.Between(this.hero.x, this.hero.y, glitch.x, glitch.y);
-      if (d < bestDistance) {
-        bestDistance = d;
-        best = glitch;
-      }
-    });
-    return best;
-  }
-
-  // ---- Shooting --------------------------------------------------------
-  fireAt(target) {
-    const angle = Phaser.Math.Angle.Between(this.hero.x, this.hero.y, target.x, target.y);
-    const bullet = this.bullets.create(this.hero.x, this.hero.y, 'bullet');
-    bullet.setDepth(3);
-    bullet.setRotation(angle);
-    bullet.body.setSize(12, 12);
-    this.physics.velocityFromRotation(angle, SETTINGS.bulletSpeed, bullet.body.velocity);
-    playSound('shoot');
-  }
-
-  onBulletHitsGlitch(bullet, glitch) {
-    if (!bullet.active || !glitch.active) return;
-    bullet.destroy();
-    glitch.hp -= this.stats.damage;
-    glitch.setTintFill(0xffffff);
-    this.time.delayedCall(60, () => glitch.active && glitch.clearTint());
-
-    if (glitch.hp <= 0) {
-      this.pop.explode(10, glitch.x, glitch.y);
-      glitch.destroy();
-      playSound('pop');
-      this.score += 10;
-      this.kills += 1;
-      if (this.kills >= this.killsToLevel) this.levelUp();
-      this.refreshHud();
-    }
-  }
-
-  // ---- Getting hurt ----------------------------------------------------
-  onGlitchHitsHero(hero, glitch) {
-    if (this.gameIsOver || this.time.now < this.invulnerableUntil) return;
-    this.invulnerableUntil = this.time.now + 1000;
-    this.stats.health -= 1;
-    this.cameras.main.shake(140, 0.006);
-    playSound('hurt');
-    this.pop.explode(6, glitch.x, glitch.y);
-    glitch.destroy();
-    this.tweens.add({ targets: this.hero, alpha: 0.25, duration: 80, yoyo: true, repeat: 5,
-      onComplete: () => this.hero.setAlpha(1) });
-    this.refreshHud();
-    if (this.stats.health <= 0) this.endGame();
-  }
-
-  // ---- Waves -----------------------------------------------------------
-  startNextWave() {
-    if (this.gameIsOver) return;
-    this.wave += 1;
-    this.spawner.delay = Math.max(300, SETTINGS.spawnDelay * Math.pow(0.9, this.wave - 1));
-    playSound('wave');
-    const banner = this.add.text(this.scale.width / 2, this.scale.height / 2 - 60,
-      words.newWave + ' ' + this.wave,
-      { fontFamily: 'system-ui, sans-serif', fontSize: '48px', fontStyle: 'bold', color: '#ffffff' })
-      .setOrigin(0.5).setDepth(30);
-    this.tweens.add({ targets: banner, alpha: 0, y: banner.y - 30, duration: 1400,
-      onComplete: () => banner.destroy() });
-    this.refreshHud();
-  }
-
-  // ---- Level up --------------------------------------------------------
+  // Pause and pick an upgrade. / Pausa y elige una mejora.
   levelUp() {
     this.kills = 0;
     this.level += 1;
@@ -393,7 +290,22 @@ class MainScene extends Phaser.Scene {
     this.input.keyboard.on('keydown-THREE', () => choices[2] && pick(choices[2]));
   }
 
-  // ---- Game over -------------------------------------------------------
+  // A new, harder wave begins. / Empieza una oleada nueva y más difícil.
+  startNextWave() {
+    if (this.gameIsOver) return;
+    this.wave += 1;
+    this.spawner.delay = Math.max(300, SETTINGS.spawnDelay * Math.pow(0.9, this.wave - 1));
+    playSound('wave');
+    const banner = this.add.text(this.scale.width / 2, this.scale.height / 2 - 60,
+      words.newWave + ' ' + this.wave,
+      { fontFamily: 'system-ui, sans-serif', fontSize: '48px', fontStyle: 'bold', color: '#ffffff' })
+      .setOrigin(0.5).setDepth(30);
+    this.tweens.add({ targets: banner, alpha: 0, y: banner.y - 30, duration: 1400,
+      onComplete: () => banner.destroy() });
+    this.refreshHud();
+  }
+
+  // The game is over. / El juego terminó.
   endGame() {
     this.gameIsOver = true;
     this.physics.pause();
@@ -420,7 +332,7 @@ class MainScene extends Phaser.Scene {
     });
   }
 
-  // ---- Screen text -----------------------------------------------------
+  // Update the text on screen. / Actualiza el texto en pantalla.
   refreshHud() {
     const hearts = '♥'.repeat(Math.max(0, this.stats.health));
     const empty = '♡'.repeat(Math.max(0, this.stats.maxHealth - this.stats.health));
@@ -429,11 +341,89 @@ class MainScene extends Phaser.Scene {
     this.waveText.setText(words.wave + ' ' + this.wave);
     this.levelText.setText(words.level + ' ' + this.level + '   ' + this.kills + '/' + this.killsToLevel);
   }
+
+  // A glitch touched the hero. / Un glitch tocó al héroe.
+  onGlitchHitsHero(hero, glitch) {
+    if (this.gameIsOver || this.choosingUpgrade || this.time.now < this.invulnerableUntil) return;
+    this.invulnerableUntil = this.time.now + 1000;
+    this.stats.health -= 1;
+    this.cameras.main.shake(140, 0.006);
+    playSound('hurt');
+    this.pop.explode(6, glitch.x, glitch.y);
+    glitch.destroy();
+    this.tweens.add({ targets: this.hero, alpha: 0.25, duration: 80, yoyo: true, repeat: 5,
+      onComplete: () => this.hero.setAlpha(1) });
+    this.refreshHud();
+    if (this.stats.health <= 0) this.endGame();
+  }
+
+  // A new glitch appears at the edge of the screen. / Un glitch nuevo aparece en el borde.
+  spawnGlitch() {
+    if (this.gameIsOver || this.choosingUpgrade) return;
+    const W = this.scale.width;
+    const H = this.scale.height;
+    const side = Phaser.Math.Between(0, 3);
+    let x;
+    let y;
+    if (side === 0) { x = Phaser.Math.Between(0, W); y = -24; }
+    else if (side === 1) { x = W + 24; y = Phaser.Math.Between(0, H); }
+    else if (side === 2) { x = Phaser.Math.Between(0, W); y = H + 24; }
+    else { x = -24; y = Phaser.Math.Between(0, H); }
+
+    const glitch = this.glitches.create(x, y, 'glitch');
+    glitch.body.setSize(28, 28);
+    glitch.setDepth(4);
+    // Glitches get tougher as waves go by. / Se ponen más duros con cada oleada.
+    glitch.hp = SETTINGS.glitchHealth + Math.floor((this.wave - 1) / 3);
+    glitch.speed = SETTINGS.glitchSpeed * (1 + 0.08 * (this.wave - 1)) * Phaser.Math.FloatBetween(0.85, 1.15);
+  }
+
+  // A bullet hit a glitch. / Una bala golpeó a un glitch.
+  onBulletHitsGlitch(bullet, glitch) {
+    if (!bullet.active || !glitch.active) return;
+    bullet.destroy();
+    glitch.hp -= this.stats.damage;
+    glitch.setTintFill(0xffffff);
+    this.time.delayedCall(60, () => glitch.active && glitch.clearTint());
+
+    if (glitch.hp <= 0) {
+      this.pop.explode(10, glitch.x, glitch.y);
+      glitch.destroy();
+      playSound('pop');
+      this.score += 10;
+      this.kills += 1;
+      if (this.kills >= this.killsToLevel) this.levelUp();
+      this.refreshHud();
+    }
+  }
+
+  // Shoot a bullet toward a target. / Dispara una bala hacia un objetivo.
+  fireAt(target) {
+    const angle = Phaser.Math.Angle.Between(this.hero.x, this.hero.y, target.x, target.y);
+    const bullet = this.bullets.create(this.hero.x, this.hero.y, 'bullet');
+    bullet.setDepth(3);
+    bullet.setRotation(angle);
+    bullet.body.setSize(12, 12);
+    this.physics.velocityFromRotation(angle, SETTINGS.bulletSpeed, bullet.body.velocity);
+    playSound('shoot');
+  }
+
+  // Find the closest glitch to the hero. / Encuentra el glitch más cercano al héroe.
+  findNearestGlitch() {
+    let best = null;
+    let bestDistance = 380; // Only shoot things that are close enough.
+    this.glitches.getChildren().forEach((glitch) => {
+      const d = Phaser.Math.Distance.Between(this.hero.x, this.hero.y, glitch.x, glitch.y);
+      if (d < bestDistance) {
+        bestDistance = d;
+        best = glitch;
+      }
+    });
+    return best;
+  }
 }
 
-// ---------------------------------------------------------------------
-//  START THE GAME  /  EMPEZAR EL JUEGO
-// ---------------------------------------------------------------------
+// ===== START THE GAME / EMPEZAR EL JUEGO =====
 new Phaser.Game({
   type: Phaser.AUTO,
   width: 800,

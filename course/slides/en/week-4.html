@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 4: Survive · Slides</title>
+<link rel="stylesheet" href="../../slides.css">
+</head>
+<body class="deck">
+<div id="stage"><section class="slide title"><p class="kicker">Week 4</p><h1>Survive</h1><p class="tagline">Waves, a health display, a score and a real game over.</p></section>
+<section class="slide story"><h2>The mission</h2><p class="big">Right now, when your hero runs out of health the game just snaps back to the start. No score, no drama, no &quot;GLITCHED!&quot;. Today the game gets a memory and a scoreboard. You will track the score, show your hearts, send harder and harder waves, and build a real game over screen. Then you will rewrite the words so the game sounds like you.</p></section>
+<section class="slide list"><h2>By the end of today you can…</h2><ul><li>Show score, wave and health on the screen.</li><li>Explain what a boolean like gameIsOver does.</li><li>Read a long block of pasted code and point out the parts you already know.</li><li>Describe how waves make the game harder over time.</li><li>Change the words in the TEXT block, in English or Spanish.</li></ul></section>
+<section class="slide words"><h2>Words to know</h2><dl><div><dt>HUD</dt><dd>The score, hearts and other info drawn on top of the game so the player can see it.</dd></div><div><dt>boolean</dt><dd>A variable that is only ever true or false, like gameIsOver.</dd></div><div><dt>string</dt><dd>Text inside quotes, like 'Wave'. You can join strings with + or repeat them with repeat().</dd></div><div><dt>difficulty scaling</dt><dd>Making a game a little harder as the player goes on, so it stays exciting.</dd></div></dl></section>
+<section class="slide list"><h2>Today's build</h2><ol><li>Add the words</li><li>Keep score and track the wave</li><li>Show the score, wave and health</li><li>Score points, show damage</li><li>A real game over</li><li>Waves that get harder</li></ol></section>
+<section class="slide step"><p class="kicker">Build it 1/6 · <span class="badge paste">Paste it, then read it</span></p><h2>Add the words</h2><p>All the text the player sees lives in one place, in English and Spanish. Paste this block above the PIXEL ART header. Later you can change any word you like to make the game sound like you.</p><pre class="code" data-lang="js"><code>// ===== WORDS / PALABRAS: the text the player sees. Change any word! =====
+const TEXT = {
+  en: {
+    wave: 'Wave', score: 'Score', level: 'Level',
+    hint: 'Drag or use arrow keys / WASD to move. Your blaster fires by itself!',
+    levelUp: 'LEVEL UP! Pick an upgrade',
+    gameOver: 'GLITCHED!', again: 'Tap or press SPACE to play again',
+    fire: 'Faster blaster', damage: 'Stronger shots', speed: 'Speedy boots', heal: 'Repair +2',
+    newWave: 'Wave',
+  },
+  es: {
+    wave: 'Oleada', score: 'Puntos', level: 'Nivel',
+    hint: 'Arrastra o usa flechas / WASD para moverte. ¡Tu blaster dispara solo!',
+    levelUp: '¡SUBISTE DE NIVEL! Elige una mejora',
+…</code></pre><p class="more">…more in the handout</p></section>
+<section class="slide step"><p class="kicker">Build it 2/6 · <span class="badge type">Type it</span></p><h2>Keep score and track the wave</h2><p>Three new variables: the score, which wave we are on, and whether the game is over. A true/false variable like gameIsOver is called a boolean.</p><pre class="code" data-lang="js"><code>    this.score = 0;
+    this.wave = 1;
+    this.gameIsOver = false;</code></pre></section>
+<section class="slide step"><p class="kicker">Build it 3/6 · <span class="badge type">Type it</span></p><h2>Show the score, wave and health</h2><p>Create three text objects at the top of the screen. They start empty; refreshHud() fills them in. Hearts are just a text character repeated as many times as you have health.</p><pre class="code" data-lang="js"><code>    // On-screen text. / Texto en pantalla.
+    const style = { fontFamily: 'system-ui, sans-serif', fontSize: '20px', color: '#ffffff' };
+    this.healthText = this.add.text(14, 10, '', style).setDepth(20);
+    this.scoreText = this.add.text(W - 14, 10, '', style).setOrigin(1, 0).setDepth(20);
+    this.waveText = this.add.text(W / 2, 10, '', style).setOrigin(0.5, 0).setDepth(20);
+    this.refreshHud();</code></pre><p class="more">…more in the handout</p></section>
+<section class="slide result"><h2>▶ Press Run</h2><p class="big">Press Run. Hearts, the wave number and the score show up on screen.</p></section>
+<section class="slide step"><p class="kicker">Build it 4/6 · <span class="badge type">Type it</span></p><h2>Score points, show damage</h2><p>Every glitch you pop is worth 10 points. And whenever the hero gets hurt, we refresh the hearts.</p><pre class="code" data-lang="js"><code>      this.score += 10;
+      this.refreshHud();</code></pre><p class="more">…more in the handout</p></section>
+<section class="slide step"><p class="kicker">Build it 5/6 · <span class="badge paste">Paste it, then read it</span></p><h2>A real game over</h2><p>When health reaches 0 we call endGame(). It freezes the game, tints the hero red, shows your final score and waits for a tap or the SPACE key. Read through it: you know most of these pieces already!</p><pre class="code" data-lang="js"><code>  // The game is over. / El juego terminó.
+  endGame() {
+    this.gameIsOver = true;
+    this.physics.pause();
+    this.hero.setTint(0xff5555);
+
+    const W = this.scale.width;
+    const H = this.scale.height;
+    this.add.rectangle(W / 2, H / 2, W, H, 0x000000, 0.55).setDepth(100);
+    this.add.text(W / 2, H / 2 - 40, words.gameOver,
+      { fontFamily: 'system-ui, sans-serif', fontSize: '64px', fontStyle: 'bold', color: '#ffffff' })
+      .setOrigin(0.5).setDepth(101);
+    this.add.text(W / 2, H / 2 + 20, words.score + ': ' + this.score,
+      { fontFamily: 'system-ui, sans-serif', fontSize: '28px', color: '#ffe680' })
+…</code></pre><p class="more">…more in the handout</p></section>
+<section class="slide result"><h2>▶ Press Run</h2><p class="big">Press Run and let the glitches win once. You get a GLITCHED! screen, and a tap starts over.</p></section>
+<section class="slide step"><p class="kicker">Build it 6/6 · <span class="badge type">Type it</span></p><h2>Waves that get harder</h2><p>A second timer ticks every 20 seconds and starts the next wave. Each wave makes glitches a little faster and a little tougher, and speeds up the spawner. This is called difficulty scaling: it is how games stay exciting.</p><pre class="code" data-lang="js"><code>    this.waveTimer = this.time.addEvent({
+      delay: 20000,
+      loop: true,
+      callback: this.startNextWave,
+      callbackScope: this,
+    });</code></pre><p class="more">…more in the handout</p></section>
+<section class="slide result"><h2>▶ Press Run</h2><p class="big">Press Run and survive for 20 seconds. A WAVE 2 banner appears, and the glitches get harder. How many waves can you survive?</p></section>
+<section class="slide list"><h2>Try it</h2><ul><li>In SETTINGS, set heroHealth to 10, then to 1. Press Run. Watch the row of hearts at the top change. Which one makes a better game?</li><li>Change spawnDelay to 500 and glitchSpeed to 110. Can you still reach Wave 2? Then find a pair of numbers that feels hard but fair.</li><li>Open the Tweak tab and slide glitchHealth up and down. What happens to how long each glitch lasts?</li><li>Find this.score += 10 in onBulletHitsGlitch and change 10 to 25. Press Run and pop a glitch. Did the score jump by the new amount?</li></ul></section>
+<section class="slide list"><h2>Make it yours</h2><ul><li>Rewrite the TEXT block. Change gameOver and again to your own words. Make the game over screen funny, dramatic or sneaky. Try 'ROBOT NEEDS A NAP'.</li><li>Rename the score. Change score to 'Glitches zapped' or 'Coins', and wave to 'Round'. The HUD uses these words, so it updates right away.</li><li>Edit the text for the language you are playing in. TEXT has an en block and an es block. Switch the playground language to check the other one, and write both!</li><li>Change the look of the game over screen: find 0xff5555 in endGame() for the hero's red tint, and the '64px' size of the big title. Pick a color and size you like.</li></ul></section>
+<section class="slide list"><h2>Stretch challenge</h2><ul><li>Make waves last 10 seconds instead of 20. (Hint: look at this.waveTimer in create() and the number next to delay.)</li><li>Make each wave speed up the glitches more, or less. (Hint: in spawnGlitch(), find the 0.08 inside glitch.speed and try a new number.)</li><li>Make the hearts a different color when you only have one life left. (Hint: refreshHud() ends with setColor('#ff7a9c'). An if statement can pick a different color when this.stats.health is 1.)</li></ul></section>
+<section class="slide list"><h2>Read pasted code like a detective</h2><ul><li>Do not read top to bottom like a book. First scan for words you already know: this.add.text, this.time.delayedCall, this.physics.pause(), setOrigin. Every one you recognize is one less mystery.</li><li>Read the first line and the comments. endGame() starts with this.gameIsOver = true. That one line is the &quot;stop everything&quot; switch the rest of the game checks.</li><li>Look for patterns that repeat. The three this.add.text(...) calls in endGame() look almost the same. Find what is different in each: the words, the height, the size, the color.</li><li>Pick one number and change it. Change 700 in delayedCall(700, ...) to 3000, press Run and lose. What did that number control?</li><li>Say it out loud to your partner in plain words: &quot;freeze the game, turn the hero red, put up three lines of text, then wait for a tap.&quot; If you can say it, you can read it.</li></ul></section>
+<section class="slide tip"><h2>Debugging tip</h2><p class="big">The score or hearts never change? Check that you called this.refreshHud() after the thing that changes them. The HUD only updates when refreshHud() runs. And if the game says words is not defined, the TEXT block is missing or in the wrong place: it must sit above the PIXEL ART header. Stuck? Press &quot;Catch up&quot; to see the finished code for this week. Your own code is kept safe.</p></section>
+<section class="slide list"><h2>Share and reflect</h2><ul><li>One thing I learned today:</li><li>One thing I am proud of:</li><li>One thing I want to change next time:</li></ul></section></div>
+<div class="bar">
+  <a href="../../en/week-4.html">Student handout</a>
+  <a href="../es/semana-4.html" hreflang="es">Español</a>
+  <span class="spacer"></span>
+  <button type="button" id="prev" aria-label="Previous">◀</button>
+  <span id="count"></span>
+  <button type="button" id="next" aria-label="Next">▶</button>
+  <button type="button" id="full">Full screen</button>
+</div>
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var i = 0;
+  var m = /#(\d+)/.exec(location.hash); if (m) i = Math.min(slides.length - 1, Math.max(0, parseInt(m[1], 10) - 1));
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (s, k) { s.hidden = k !== i; });
+    document.getElementById('count').textContent = (i + 1) + ' / ' + slides.length;
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  document.getElementById('prev').onclick = function () { show(i - 1); };
+  document.getElementById('next').onclick = function () { show(i + 1); };
+  document.getElementById('full').onclick = function () {
+    var d = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (d.requestFullscreen) d.requestFullscreen();
+  };
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); show(i + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(i - 1); }
+    else if (e.key === 'Home') show(0); else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'f' || e.key === 'F') document.getElementById('full').click();
+  });
+  var x0 = null;
+  document.getElementById('stage').addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; });
+  document.getElementById('stage').addEventListener('touchend', function (e) {
+    if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1));
+  });
+  show(i);
+})();
+</script>
+</body></html>

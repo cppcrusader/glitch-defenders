@@ -12,7 +12,7 @@
   /* ------------------------------------------------------------------ */
   var I18N = {
     en: {
-      run: '▶ Run', share: 'Share', export: 'Save file', reset: 'Reset', catchUp: 'Catch up', restore: 'Get my game back', restoredSwap: 'Swapped with your saved game. Press the button again to swap back.',
+      run: '▶ Run', art: '🎨 Art', share: 'Share', export: 'Save file', reset: 'Reset', catchUp: 'Catch up', restore: 'Get my game back', restoredSwap: 'Swapped with your saved game. Press the button again to swap back.',
       downloadCode: 'Download code (.js)', openCode: 'Open a code file…', codeSaved: 'Code file saved!', codeOpened: 'Code file opened.', codeBad: 'That file could not be read as code.',
       weekFree: 'Free play: the finished game', week: 'Week', bonus: 'bonus',
       catchUpConfirm: 'Replace your code with the finished code for this week? Your own code is kept safe, and you can get it back.',
@@ -36,7 +36,7 @@
       linkTooLong: 'This link is a bit long. If it will not paste, use "Save file" instead.'
     },
     es: {
-      run: '▶ Ejecutar', share: 'Compartir', export: 'Guardar archivo', reset: 'Reiniciar', catchUp: 'Ponerme al día', restore: 'Recuperar mi juego', restoredSwap: 'Se cambió por tu juego guardado. Presiona el botón otra vez para volver.',
+      run: '▶ Ejecutar', art: '🎨 Arte', share: 'Compartir', export: 'Guardar archivo', reset: 'Reiniciar', catchUp: 'Ponerme al día', restore: 'Recuperar mi juego', restoredSwap: 'Se cambió por tu juego guardado. Presiona el botón otra vez para volver.',
       downloadCode: 'Descargar código (.js)', openCode: 'Abrir un archivo de código…', codeSaved: '¡Archivo de código guardado!', codeOpened: 'Archivo de código abierto.', codeBad: 'No se pudo leer ese archivo como código.',
       weekFree: 'Juego libre: el juego terminado', week: 'Semana', bonus: 'extra',
       catchUpConfirm: '¿Reemplazar tu código con el código terminado de esta semana? Tu propio código se guarda y puedes recuperarlo.',

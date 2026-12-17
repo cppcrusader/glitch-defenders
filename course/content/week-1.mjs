@@ -140,12 +140,12 @@ export default {
 
   makeItYours: {
     en: [
-      'Redesign your hero. Find HERO_ART and change letters. a is the main color, k is dark, w is white, and . is empty. Make it a wizard, a cat, a rocket!',
+      'Redesign your hero. Find HERO_ART and change letters. a is the main color, k is dark, w is white, and . is empty. Make it a wizard, a cat, a rocket! Stuck? Press the Art button in the playground to open the Pixel Art Editor: draw with the mouse or your finger, then copy the code.',
       'Redesign the glitch the same way in GLITCH_ART. You will fight it next week.',
       'Pick a background color and glitch color that make the game look like a world you want to play in.',
     ],
     es: [
-      'Rediseña a tu héroe. Busca HERO_ART y cambia letras. a es el color principal, k es oscuro, w es blanco y . es vacío. ¡Hazlo un mago, un gato, un cohete!',
+      'Rediseña a tu héroe. Busca HERO_ART y cambia letras. a es el color principal, k es oscuro, w es blanco y . es vacío. ¡Hazlo un mago, un gato, un cohete! ¿Te cuesta? Presiona el botón Arte en el taller para abrir el Editor de arte de píxeles: dibuja con el ratón o con el dedo y luego copia el código.',
       'Rediseña el glitch de la misma manera en GLITCH_ART. Lo combatirás la próxima semana.',
       'Elige un color de fondo y un color de glitch que hagan que el juego parezca un mundo en el que quieras jugar.',
     ],

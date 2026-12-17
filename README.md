@@ -18,6 +18,7 @@ but not yet opened straight from `file://` on a Chromebook.
 |---|---|
 | `index.html` | Bilingual landing page |
 | `play/` | The playground: code editor, live preview, tweak panel, week picker, share/save |
+| `play/art.html` | Pixel Art Editor: draw sprites and copy the letter-grid code (works offline, no dependencies) |
 | `course/content/` | **Source of truth for the course**: one bilingual file per week (`week-N.mjs`) plus `facilitator.mjs` |
 | `course/scaffold/` | The week 1 starting code. Each week's later steps are applied on top of it |
 | `course/{en,es,slides}/`, `course/index.html` | Generated handouts, slides and facilitator guide (committed so Pages can serve them) |

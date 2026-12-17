@@ -271,13 +271,13 @@ export default {
 
   makeItYours: {
     en: [
-      'Give the boss its own face. Copy GLITCH_ART and paste it as a new array called BOSS_ART. Change the letters (a is the main color, k is dark, w is white). Then, in makeArt, change GLITCH_ART to BOSS_ART in the line with \'boss\'. Keep it 10 letters wide and 10 rows tall.',
+      'Give the boss its own face. Copy GLITCH_ART and paste it as a new array called BOSS_ART. Change the letters (a is the main color, k is dark, w is white). Then, in makeArt, change GLITCH_ART to BOSS_ART in the line with \'boss\'. Keep it 10 letters wide and 10 rows tall. Tip: the Art button opens a pixel art editor that writes the BOSS_ART code for you.',
       'Change the boss color: find \'#ffcc33\' in the Kit.pixelTexture call for \'boss\' and pick a new one. The health bar and the warning banner are gold too, so find 0xffcc33 in drawBossBar and \'#ffcc33\' in spawnBoss to match.',
       'Make the attack yours. In fireBolts, change the 160 (bolt speed) and the 2500 in spawnBoss (time between rings). Or change the red \'#ff5555\' in the \'bolt\' line of makeArt.',
       'Rename your boss. Change boss: in TEXT, in both English and Spanish. Try something scary or something silly.',
     ],
     es: [
-      'Dale al jefe su propia cara. Copia GLITCH_ART y pégalo como un arreglo nuevo llamado BOSS_ART. Cambia las letras (a es el color principal, k es oscuro, w es blanco). Luego, en makeArt, cambia GLITCH_ART por BOSS_ART en la línea de \'boss\'. Mantenlo de 10 letras de ancho y 10 filas de alto.',
+      'Dale al jefe su propia cara. Copia GLITCH_ART y pégalo como un arreglo nuevo llamado BOSS_ART. Cambia las letras (a es el color principal, k es oscuro, w es blanco). Luego, en makeArt, cambia GLITCH_ART por BOSS_ART en la línea de \'boss\'. Mantenlo de 10 letras de ancho y 10 filas de alto. Consejo: el botón Arte abre un editor de píxeles que escribe el código de BOSS_ART por ti.',
       'Cambia el color del jefe: busca \'#ffcc33\' en la llamada a Kit.pixelTexture de \'boss\' y elige uno nuevo. La barra de vida y el aviso también son dorados, así que busca 0xffcc33 en drawBossBar y \'#ffcc33\' en spawnBoss para que combinen.',
       'Haz el ataque a tu estilo. En fireBolts, cambia el 160 (velocidad de los rayos) y el 2500 en spawnBoss (tiempo entre anillos). O cambia el rojo \'#ff5555\' en la línea de \'bolt\' de makeArt.',
       'Ponle nombre a tu jefe. Cambia boss: en TEXT, tanto en inglés como en español. Prueba algo de miedo o algo chistoso.',

@@ -21,7 +21,7 @@ mkdirSync(join(out, 'course'), { recursive: true });
 mkdirSync(join(out, 'vendor'), { recursive: true });
 
 cpSync(join(root, 'index.html'), join(out, 'index.html'));
-for (const f of ['index.html', 'playground.js', 'playground.css', 'starter.generated.js', 'runtime.generated.js', 'checkpoints.generated.js']) {
+for (const f of ['index.html', 'art.html', 'playground.js', 'playground.css', 'starter.generated.js', 'runtime.generated.js', 'checkpoints.generated.js']) {
   cpSync(join(root, 'play', f), join(out, 'play', f));
 }
 // The course pages (handouts, slides, facilitator guide) are plain HTML + CSS.

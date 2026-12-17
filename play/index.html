@@ -11,10 +11,12 @@
 <body>
   <header class="bar">
     <a class="brand" href="../index.html" id="brand">Glitch Defenders</a>
+    <select id="week" class="week" aria-label="Week / Semana"></select>
     <div class="spacer"></div>
     <button id="btn-run" class="primary" data-i18n="run" aria-keyshortcuts="Control+Enter">▶ Run</button>
     <button id="btn-share" data-i18n="share">Share</button>
     <button id="btn-export" data-i18n="export">Save file</button>
+    <button id="btn-catchup" data-i18n="catchUp">Catch up</button>
     <button id="btn-reset" data-i18n="reset">Reset</button>
     <span class="group">
       <button id="btn-font-down" aria-label="Smaller text">A−</button>
@@ -66,6 +68,7 @@
   <script src="../vendor/codemirror/addon/closebrackets.js"></script>
   <script src="starter.generated.js"></script>
   <script src="runtime.generated.js"></script>
+  <script src="checkpoints.generated.js"></script>
   <script src="playground.js"></script>
 </body>
 </html>

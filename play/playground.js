@@ -12,14 +12,17 @@
   /* ------------------------------------------------------------------ */
   var I18N = {
     en: {
-      run: '▶ Run', share: 'Share', export: 'Save file', reset: 'Reset',
+      run: '▶ Run', share: 'Share', export: 'Save file', reset: 'Reset', catchUp: 'Catch up',
+      weekFree: 'Free play: the finished game', week: 'Week', bonus: 'bonus',
+      catchUpConfirm: 'Replace your code with the finished code for this week? Your own code is kept safe, and you can get it back.',
+      caughtUp: 'Done! This is the finished code for this week.',
       tabCode: 'Code', tabTweak: 'Tweak', smaller: 'Smaller text', larger: 'Larger text',
       autosaved: 'Autosaved in this browser',
       shareTitle: 'Share your game',
       shareBody: 'Anyone with this link can play your game and open a copy to edit. Your own copy is not changed.',
       copy: 'Copy link', close: 'Close', copied: 'Link copied!',
       editThis: 'Edit this game',
-      resetConfirm: 'Start over with the original game? Your changes will be replaced.',
+      resetConfirm: 'Start this week over? Your changes will be replaced.',
       restoreBtn: 'Get my game back',
       loadedShared: 'You opened a shared game. Your own game was kept safe.',
       restored: 'Your game is back.',
@@ -32,14 +35,17 @@
       linkTooLong: 'This link is a bit long. If it will not paste, use "Save file" instead.'
     },
     es: {
-      run: '▶ Ejecutar', share: 'Compartir', export: 'Guardar archivo', reset: 'Reiniciar',
+      run: '▶ Ejecutar', share: 'Compartir', export: 'Guardar archivo', reset: 'Reiniciar', catchUp: 'Ponerme al día',
+      weekFree: 'Juego libre: el juego terminado', week: 'Semana', bonus: 'extra',
+      catchUpConfirm: '¿Reemplazar tu código con el código terminado de esta semana? Tu propio código se guarda y puedes recuperarlo.',
+      caughtUp: '¡Listo! Este es el código terminado de esta semana.',
       tabCode: 'Código', tabTweak: 'Ajustes', smaller: 'Texto más pequeño', larger: 'Texto más grande',
       autosaved: 'Guardado automáticamente en este navegador',
       shareTitle: 'Comparte tu juego',
       shareBody: 'Cualquier persona con este enlace puede jugar tu juego y abrir una copia para editarla. Tu propia copia no cambia.',
       copy: 'Copiar enlace', close: 'Cerrar', copied: '¡Enlace copiado!',
       editThis: 'Editar este juego',
-      resetConfirm: '¿Empezar de nuevo con el juego original? Se reemplazarán tus cambios.',
+      resetConfirm: '¿Empezar esta semana de nuevo? Se reemplazarán tus cambios.',
       restoreBtn: 'Recuperar mi juego',
       loadedShared: 'Abriste un juego compartido. Tu propio juego está guardado.',
       restored: 'Tu juego ha vuelto.',
@@ -68,6 +74,22 @@
 
   var CODE_KEY = 'gd-code-v1';
   var BACKUP_KEY = 'gd-code-backup-v1';
+  var SLOT_KEY = 'gd-slot';
+  var STORE_KEY = 'gd-game-store';
+  var CHECK = window.CHECKPOINTS || {};
+  var COURSE = window.COURSE || [];
+
+  // Each week has its own saved slot, so switching weeks never loses work.
+  // "free" is the finished game (the STEAM-night game) and keeps the old key.
+  function slotKey(id) { return id === 'free' ? CODE_KEY : 'gd-code-v2-w' + id; }
+  function checkpointFor(id) { return id === 'free' ? CHECK.free : CHECK[id]; }
+  function pickInitialSlot() {
+    var m = /[?&]week=(\d+|free)/.exec(window.location.search);
+    var id = m ? m[1] : (store(SLOT_KEY) || 'free');
+    return (id === 'free' || CHECK[id]) ? id : 'free';
+  }
+  var slot = pickInitialSlot();
+  function currentKey() { return slotKey(slot); }
   var LANG_KEY = 'gd-lang';
   var FONT_KEY = 'gd-font';
 
@@ -86,6 +108,7 @@
     $('lang').value = lang;
     $('btn-font-down').setAttribute('aria-label', tr('smaller'));
     $('btn-font-up').setAttribute('aria-label', tr('larger'));
+    populateWeeks();
     Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (el) {
       el.textContent = tr(el.getAttribute('data-i18n'));
     });
@@ -155,7 +178,7 @@
   /* ------------------------------------------------------------------ */
   // In play-only view (someone else's game) we must never overwrite the viewer's own saved game.
   var persist = true;
-  var startCode = (store(CODE_KEY) || window.STARTER.game);
+  var startCode = store(currentKey()) || checkpointFor(slot) || window.STARTER.game;
 
   var cm = CodeMirror($('editor'), {
     value: startCode,
@@ -188,7 +211,7 @@
   var errorLineHandle = null;
   cm.on('change', function () {
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(function () { if (persist) store(CODE_KEY, cm.getValue()); }, 400);
+    saveTimer = setTimeout(function () { if (persist) store(currentKey(), cm.getValue()); }, 400);
     clearErrorLine();
   });
 
@@ -209,6 +232,16 @@
 
   function inline(s) { return s.replace(/<\/script/gi, '<\\/script'); }
 
+  // Sandboxed games cannot touch localStorage, so the page keeps a small
+  // key/value store for them (used by Kit.Storage for the high score).
+  function gameStore() {
+    var raw = store(STORE_KEY);
+    try {
+      var parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? raw : '{}';
+    } catch (e) { return '{}'; }
+  }
+
   function previewHtml(code) {
     var head =
       '<!doctype html><html><head><meta charset="utf-8">' +
@@ -216,7 +249,7 @@
       '<style>html,body{margin:0;height:100%;background:#000;overflow:hidden;' +
       'touch-action:none;user-select:none;-webkit-user-select:none}#game{width:100%;height:100%}</style>' +
       '</head><body><div id="game"></div>' +
-      '<script>window.LANG=' + JSON.stringify(lang) + ';' +
+      '<script>window.LANG=' + JSON.stringify(lang) + ';window.__GD_STORE=' + inline(gameStore()) + ';' +
       'window.addEventListener("error",function(e){parent.postMessage({type:"gd-error",message:e.message,line:e.lineno},"*")});' +
       'window.addEventListener("unhandledrejection",function(e){parent.postMessage({type:"gd-error",message:String(e.reason&&e.reason.message||e.reason),line:0},"*")});' +
       '<\/script>' +
@@ -231,13 +264,21 @@
     clearErrorLine();
     errorbar.hidden = true;
     lastErrorLine = null;
-    if (persist) store(CODE_KEY, cm.getValue());
+    if (persist) store(currentKey(), cm.getValue());
     preview.srcdoc = previewHtml(cm.getValue());
     setTimeout(function () { try { preview.focus(); } catch (e) { /* ignore */ } }, 50);
   }
 
   window.addEventListener('message', function (e) {
-    if (e.source !== preview.contentWindow || !e.data || e.data.type !== 'gd-error') return;
+    if (e.source !== preview.contentWindow || !e.data) return;
+    if (e.data.type === 'gd-store' && typeof e.data.key === 'string') {
+      var data;
+      try { data = JSON.parse(gameStore()); } catch (err) { data = {}; }
+      data[e.data.key] = e.data.value;
+      store(STORE_KEY, JSON.stringify(data));
+      return;
+    }
+    if (e.data.type !== 'gd-error') return;
     var line = e.data.line ? e.data.line - lineOffset : 0;
     var hasLine = line >= 1 && line <= cm.lineCount();
     errorbar.textContent = (hasLine
@@ -391,14 +432,69 @@
   $('tab-tweak').addEventListener('click', function () { showTab('tweak'); });
 
   /* ------------------------------------------------------------------ */
+  /* Weeks: each one has its own saved slot                              */
+  /* ------------------------------------------------------------------ */
+  function populateWeeks() {
+    var sel = $('week');
+    sel.textContent = '';
+    var add = function (value, text) {
+      var o = document.createElement('option');
+      o.value = value;
+      o.textContent = text;
+      sel.appendChild(o);
+    };
+    add('free', tr('weekFree'));
+    COURSE.forEach(function (w) {
+      add(String(w.n), tr('week') + ' ' + w.n + ': ' + w.title[lang] + (w.dlc ? ' (' + tr('bonus') + ')' : ''));
+    });
+    sel.value = slot;
+  }
+
+  function finishedFor(id) {
+    if (id === 'free') return null;
+    return id === '8' ? CHECK.complete : CHECK[String(Number(id) + 1)];
+  }
+
+  function switchSlot(id) {
+    if (persist) store(currentKey(), cm.getValue());
+    slot = id;
+    store(SLOT_KEY, id);
+    var code = store(currentKey()) || checkpointFor(id) || window.STARTER.game;
+    cm.setValue(code);
+    cm.clearHistory();
+    $('btn-catchup').hidden = !finishedFor(id);
+    if (!$('tweak').hidden) renderTweak();
+    run();
+  }
+
+  $('week').addEventListener('change', function () { switchSlot($('week').value); });
+
+  $('btn-catchup').addEventListener('click', function () {
+    var done = finishedFor(slot);
+    if (!done || !window.confirm(tr('catchUpConfirm'))) return;
+    store(BACKUP_KEY, cm.getValue());
+    cm.setValue(done);
+    store(currentKey(), done);
+    if (!$('tweak').hidden) renderTweak();
+    run();
+    toast(tr('caughtUp'), tr('restoreBtn'), function () {
+      cm.setValue(store(BACKUP_KEY));
+      store(currentKey(), cm.getValue());
+      if (!$('tweak').hidden) renderTweak();
+      run();
+      toast(tr('restored'));
+    });
+  });
+
+  /* ------------------------------------------------------------------ */
   /* Buttons                                                             */
   /* ------------------------------------------------------------------ */
   $('btn-run').addEventListener('click', run);
 
   $('btn-reset').addEventListener('click', function () {
     if (!window.confirm(tr('resetConfirm'))) return;
-    cm.setValue(window.STARTER.game);
-    store(CODE_KEY, cm.getValue());
+    cm.setValue(checkpointFor(slot) || window.STARTER.game);
+    store(currentKey(), cm.getValue());
     if (!$('tweak').hidden) renderTweak();
     run();
   });
@@ -494,20 +590,20 @@
 
   // Open someone else's game for editing, but never lose the student's own work.
   function openShared(code) {
-    var mine = store(CODE_KEY);
+    var mine = store(currentKey());
     if (mine && mine !== code) store(BACKUP_KEY, mine);
     persist = true;
     document.body.classList.remove('play-only');
     $('edit-link').hidden = true;
     history.replaceState(null, '', window.location.pathname + window.location.search);
     cm.setValue(code);
-    store(CODE_KEY, code);
+    store(currentKey(), code);
     cm.refresh();
     run();
     if (store(BACKUP_KEY)) {
       toast(tr('loadedShared'), tr('restoreBtn'), function () {
         cm.setValue(store(BACKUP_KEY));
-        store(CODE_KEY, cm.getValue());
+        store(currentKey(), cm.getValue());
         if (!$('tweak').hidden) renderTweak();
         run();
         toast(tr('restored'));
@@ -515,6 +611,7 @@
     }
   }
 
+  $('btn-catchup').hidden = !finishedFor(slot);
   applyLanguage();
   showTab('code');
   startFromHash();

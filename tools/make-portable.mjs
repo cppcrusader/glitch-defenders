@@ -18,7 +18,7 @@ mkdirSync(join(out, 'play'), { recursive: true });
 mkdirSync(join(out, 'vendor'), { recursive: true });
 
 cpSync(join(root, 'index.html'), join(out, 'index.html'));
-for (const f of ['index.html', 'playground.js', 'playground.css', 'starter.generated.js', 'runtime.generated.js']) {
+for (const f of ['index.html', 'playground.js', 'playground.css', 'starter.generated.js', 'runtime.generated.js', 'checkpoints.generated.js']) {
   cpSync(join(root, 'play', f), join(out, 'play', f));
 }
 cpSync(join(root, 'vendor', 'codemirror'), join(out, 'vendor', 'codemirror'), { recursive: true });

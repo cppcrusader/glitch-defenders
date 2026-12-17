@@ -24,6 +24,7 @@ body {
 }
 .brand { color: var(--accent); font-weight: 800; text-decoration: none; letter-spacing: .02em; }
 .spacer { flex: 1; }
+.week { max-width: 34vw; text-overflow: ellipsis; }
 .group { display: inline-flex; gap: 4px; }
 button, select {
   font: inherit; color: var(--text); background: #2a1f50;
